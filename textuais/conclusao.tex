@@ -1,0 +1,30 @@
+\chapter{Conclusão}
+\label{ch:conclusao}
+
+Este trabalho produziu um conjunto anotado de imagens de inundação e avaliou dez detectores ajustados para localizar civis, socorristas e animais. Os dez modelos foram treinados no Kaggle com GPU NVIDIA Tesla T4, 50 épocas, lote de quatro imagens e semente 0. As resoluções e as rotinas de avaliação seguiram as configurações de cada família.
+
+O RF-DETR Medium registrou o maior mAP@0.5 de validação (0,9501) e latência média de 38,19 ms na Tesla T4. Entre os seis modelos cronometrados, o YOLO26n apresentou a menor latência média (10,52 ms). Seu mAP@0.5 de validação (0,8367) ficou próximo do valor obtido pelo YOLO26s (0,8375). Nas condições estudadas, os resultados favorecem o RF-DETR Medium quando a prioridade é o mAP de validação e o YOLO26n quando a prioridade é a latência. O mAP citado vem das épocas de melhor mAP@0.5 no histórico, e a latência foi medida com os pesos selecionados pelo mAP@0.5:0.95. O YOLO26 superou o YOLO11 em mAP@0.5 nos quatro pares de mesmo porte.
+
+No teste com cinco classes comuns ao COCO, o YOLO26m customizado obteve mAP@0.5 de 0,8145 e \textit{recall} de 0,7593, frente a 0,7912 e 0,7179 com os pesos COCO. A melhora na recuperação de objetos veio acompanhada de menor precisão (0,7311 frente a 0,7648). A unificação de civis e socorristas em \textit{person} restringiu a avaliação à detecção de pessoas e animais. O uso de diferentes históricos de treinamento impede atribuir as diferenças exclusivamente à especialização do conjunto.
+
+Para integrar um detector a um produto, a escolha deve considerar a qualidade das detecções, a latência e as condições de licenciamento. A Apache 2.0 do RF-DETR Nano e Medium permite integração em aplicações de código fechado, enquanto a Ultralytics oferece a licença Enterprise para integração proprietária do YOLO11 e do YOLO26 \cite{roboflow_rfdetr_licenca,ultralytics_licenca}.
+
+O projeto foi apresentado no PyData Natal 2025, na Python Brasil 2026 e em reunião do SPICI com a Finep, conforme os Apêndices~\ref{ap:apresentacoes-projeto} e~\ref{ap:reuniao-spici}. A colaboração com o SPICI também resultou no manuscrito \textit{Rescue-All: Edge computing and AI-driven video analytics for emergency response}, destinado a periódico científico e ainda inédito.
+
+\section{Limitações}
+\label{sec:limitacoes}
+
+Pelo menos 14 das 183 imagens de teste e 33 das 383 de validação tinham cópias visuais no treinamento. Essa sobreposição reduz a independência da avaliação e pode elevar as métricas, inclusive as do modelo customizado na comparação com o COCO. Os resultados de validação também serviram à seleção dos pesos. O teste incluiu somente os dois YOLO26m. Cada variante foi treinada uma vez, o que impede estimar a variação entre treinamentos.
+
+A avaliação combinou fotos e imagens sintéticas. As métricas caracterizam essa composição e deixam em aberto o desempenho em fotografias reais e o efeito da geração sintética. A classe \textit{rescuer} priorizou fardas laranja ou vermelha, limitando a avaliação a esse recorte visual. Pessoas sem indícios de atuação como socorristas receberam o rótulo \textit{civilian} conforme a regra de anotação. A função das pessoas nas imagens permaneceu sem confirmação externa.
+
+A latência foi medida em uma única GPU Tesla T4. A predição com o YOLO26m atingiu uma média equivalente a 34,49 quadros por segundo no vídeo externo, acima da cadência nominal de 30. A análise das detecções foi qualitativa, pois os dois materiais externos careciam de anotações de referência. Para dimensionar uma aplicação, ainda é preciso medir uso de memória e latência de ponta a ponta no dispositivo de destino.
+
+\section{Trabalhos Futuros}
+\label{sec:trabalhos-futuros}
+
+A sobreposição entre os subconjuntos motiva agrupar imagens e suas cópias por conteúdo visual e origem antes de refazer a divisão. A partir dessa revisão, um teste independente com fotos reais permitiria comparar treinamentos com e sem imagens sintéticas sob as mesmas condições de avaliação. Incluir novos cenários e uniformes ajudaria a verificar se a distinção entre civis e socorristas se sustenta em situações além das representadas no conjunto atual.
+
+O teste deste trabalho com os pesos do COCO abrangeu somente o YOLO26m e reuniu civis e socorristas em uma classe. Avaliar os dez detectores no novo teste com as seis categorias permitiria verificar se o desempenho relativo observado na validação se mantém em imagens independentes, inclusive na distinção entre os dois grupos de pessoas. Para busca e resgate, um teste com fotos e vídeos reais anotados permitiria estimar o \textit{recall} de pessoas e os falsos alertas em diferentes limiares de confiança. Anotações específicas sobre a necessidade de resgate permitiriam avaliar esse grupo. Repetir os treinamentos com diferentes sementes ajudaria a estimar a variação entre execuções.
+
+Repetir o ensaio da Tesla T4 com os mesmos pesos e entradas em outras GPUs e em dispositivos embarcados permitiria verificar se a ordem das latências se mantém. Medir o uso de memória e o fluxo completo, da decodificação à gravação, ajudaria a determinar a cadência em câmeras fixas e drones.

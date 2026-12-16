@@ -1,0 +1,446 @@
+\chapter[Metodologia]{Metodologia}
+\label{ch:metodologia}
+
+Este capítulo apresenta os procedimentos adotados para a construção e preparação do conjunto de dados, o treinamento dos modelos de detecção e a avaliação experimental. Foram realizados experimentos com modelos das famílias YOLO11, YOLO26 e RF-DETR, utilizando o mesmo conjunto de dados e o mesmo particionamento entre treinamento, validação e teste.
+
+Os dez modelos foram treinados na cota gratuita do Kaggle Notebooks, com uma GPU NVIDIA Tesla T4 por execução. O ambiente registrado utilizou Python 3.13.16 e PyTorch 2.11.0+cu130, compilado com CUDA 13.0. O protocolo do estudo fixou 50 épocas, lote de quatro imagens, semente 0 e zero épocas de aquecimento. As 50 épocas foram escolhidas conforme a disponibilidade de GPU e estabeleceram um limite comum de treinamento. A convergência de cada variante permaneceu em aberto.
+
+Nos modelos YOLO, a precisão mista foi habilitada com \texttt{amp=True}, e o lote nominal foi definido pelo parâmetro \texttt{nbs=16}. No RF-DETR, foram configuradas precisão mista FP16 e acumulação de gradientes a cada quatro lotes de quatro imagens, com lote efetivo nominal de 16. As resoluções, os otimizadores e os procedimentos de avaliação são detalhados nas seções de treinamento e comparação.
+
+A escolha das redes considerou a aplicação à análise de imagens e vídeos de desastres, na qual são relevantes tanto a qualidade das detecções quanto o tempo de processamento. A família YOLO foi selecionada por sua proposta de detecção em tempo real e pela disponibilidade de variantes de diferentes portes, permitindo investigar configurações com distintas capacidades computacionais \cite{yolo11_ultralytics,jocher2026yolo26}. O RF-DETR foi incluído como alternativa baseada em Transformers, possibilitando analisar o comportamento de uma abordagem arquitetural distinta sobre o mesmo domínio \cite{robinson2026rfdetr}.
+
+A disponibilidade de pesos pré-treinados permitiu adaptar as duas famílias às classes do estudo com os recursos computacionais disponíveis.
+
+O repositório público reúne o código e a documentação do projeto.\footnote{\url{https://github.com/MariaCarolinass/urban-disaster-monitor}} Os notebooks de treinamento e inferência no Kaggle têm acesso restrito. As configurações são descritas neste capítulo, e os resultados, no Capítulo~\ref{ch:cap4}.
+
+\section{Construção e Preparação do Conjunto de Dados}
+\label{sec:metodologia-dataset}
+
+Para os experimentos deste trabalho, foi construído um conjunto de dados específico para a detecção de pessoas e animais em imagens de inundação. A adoção de um conjunto próprio foi motivada pela necessidade de representar condições visuais e categorias diretamente relacionadas ao contexto de emergência, uma vez que diferenças entre os dados utilizados no treinamento e o domínio de aplicação podem influenciar o desempenho dos modelos \cite{torralba2011datasetbias}.
+
+O conjunto tem como recorte as inundações e inclui cenas urbanas e rurais. Essa composição é descrita qualitativamente, pois o ambiente da cena não foi utilizado como categoria de anotação.
+
+Embora conjuntos de dados de propósito geral, como o COCO \cite{lin2014coco}, ofereçam grande quantidade e diversidade de imagens, suas categorias não representam integralmente as necessidades do problema considerado neste trabalho. Em particular, o COCO utiliza a categoria \textit{person} para representar pessoas, sem distinguir civis de integrantes de equipes de resgate. Em uma aplicação voltada ao monitoramento de áreas afetadas por desastres, essa distinção é relevante, uma vez que regiões ocupadas exclusivamente por equipes de resposta não devem ser interpretadas da mesma forma que regiões contendo pessoas potencialmente afetadas pelo evento. Além disso, situações como pessoas ou animais parcialmente submersos, presença de escombros, áreas alagadas e outras condições adversas não constituem o foco de conjuntos de dados genéricos. Essas características reforçaram a necessidade de construir um conjunto específico para o domínio analisado.
+
+A coleção inicial foi formada por imagens de situações de emergência obtidas em repositórios públicos e por meio de mecanismos de busca. Foram utilizadas imagens localizadas no Wikimedia Commons, Flickr, Roboflow Universe e Google Images.\footnote{Wikimedia Commons: \url{https://commons.wikimedia.org/}; Flickr: \url{https://www.flickr.com/}; Roboflow Universe: \url{https://universe.roboflow.com/}; Google Images: \url{https://images.google.com/}.} Nos casos em que mecanismos de busca foram utilizados para localizar as imagens, a origem do conteúdo e suas respectivas condições de uso foram verificadas na fonte original antes da incorporação ao conjunto de dados.
+
+Foram definidas seis classes para a tarefa de detecção: \textit{civilian}, \textit{rescuer}, \textit{dog}, \textit{cat}, \textit{horse} e \textit{cow}. A separação entre \textit{civilian} e \textit{rescuer} foi adotada para permitir a distinção entre indivíduos potencialmente afetados pelo desastre e integrantes das equipes de resposta. A coleta para a classe \textit{rescuer} priorizou socorristas com fardas de cor laranja ou vermelho chamativo. A anotação levou em conta a vestimenta e outros indícios visuais de atuação no resgate. Pessoas sem indícios suficientes de atuação como socorristas receberam o rótulo \textit{civilian}, inclusive quando usavam roupas chamativas. As classes registram o que é possível inferir visualmente sobre a função de cada pessoa.
+
+A necessidade de incluir animais entre as categorias de interesse foi identificada durante a construção do conjunto de dados, a partir das situações representadas nas imagens reunidas. Foi adotado um recorte de quatro espécies comuns em contextos urbanos ou rurais afetados por desastres: cães e gatos, representando animais de pequeno porte, e cavalos e bovinos, representando animais de grande porte. Essa escolha buscou contemplar diferentes portes e contextos de ocorrência, mantendo um conjunto delimitado de classes para os experimentos. O recorte não pretende abranger todas as espécies que podem ser afetadas por esses eventos.
+
+A Figura~\ref{fig:mosaico-dataset} apresenta quatro imagens do conjunto de validação antes da sobreposição das detecções. O mosaico permite comparar as cenas originais com as predições exibidas nas Figuras~\ref{fig:mosaico-deteccoes-dataset} e~\ref{fig:mosaico-deteccoes-yolo26m}.
+
+\begin{figure}[htb]
+    \centering
+    \caption{Quatro imagens do conjunto de validação antes da inferência.}
+    \label{fig:mosaico-dataset}
+    \includegraphics[width=0.85\textwidth,keepaspectratio]{figuras/CAP3/mosaico_dataset.png}
+    \fonte{Imagens do conjunto de validação; composição de elaboração própria.}
+\end{figure}
+
+A composição do conjunto por classe, antes do aumento de dados, é apresentada na Tabela~\ref{tab:dataset-classes}. Como uma mesma imagem pode conter múltiplos objetos e diferentes categorias simultaneamente, o número de objetos anotados não corresponde diretamente ao número de imagens em que cada classe está presente.
+
+\begin{table}[htb]
+    \centering
+    \caption{Composição do conjunto de dados por classe antes do aumento de dados.}
+    \label{tab:dataset-classes}
+    \begin{tabular}{lrr}
+        \hline
+        \textbf{Classe} &
+        \textbf{Objetos anotados} &
+        \textbf{Imagens contendo a classe} \\
+        \hline
+        \textit{civilian} & 3.150 & 1.060 \\
+        \textit{rescuer}  & 1.074 & 397  \\
+        \textit{dog}      & 531  & 373  \\
+        \textit{cat}      & 637  & 207  \\
+        \textit{horse}    & 811  & 279  \\
+        \textit{cow}      & 749  & 180  \\
+        \hline
+    \end{tabular}
+    \fonte{Elaboração própria.}
+\end{table}
+
+Além das imagens reais, o conjunto foi complementado com 832 imagens sintéticas geradas utilizando o modelo Gemini 2.5 Flash Image.\footnote{Informações sobre o Gemini 2.5 Flash Image estão disponíveis na documentação oficial do Google: \url{https://developers.googleblog.com/introducing-gemini-2-5-flash-image/}.} Essa etapa foi direcionada principalmente às classes de animais, que apresentavam menor representação no conjunto inicialmente coletado. A geração também buscou ampliar a variabilidade contextual das imagens, incluindo diferentes ambientes, perspectivas e condições visuais encontradas em situações de inundação.
+
+Os \textit{prompts} foram organizados em uma lista de instruções que descreviam diferentes combinações de espécies, ambientes e condições relacionadas a cenários de desastre. Foram utilizadas descrições de caráter documental e fotojornalístico, variando aspectos como quantidade de animais, ambientes urbanos e rurais, iluminação, resolução, perspectiva, presença de água e situações de isolamento ou resgate. Para cada \textit{prompt} foram geradas múltiplas imagens, produzindo diferentes amostras a partir de uma mesma descrição. As imagens geradas passaram por inspeção manual antes de sua incorporação ao conjunto de dados. Exemplos representativos dos \textit{prompts} empregados são apresentados no Apêndice~\ref{ap:prompts-imagens-sinteticas}.
+
+A Figura~\ref{fig:imagem-sintetica-gemini} apresenta um exemplo de imagem sintética gerada durante essa etapa e posteriormente incorporada ao conjunto de dados.
+
+\begin{figure}[htb]
+    \centering
+    \caption{Exemplo de imagem sintética gerada com o modelo Gemini 2.5 Flash Image.}
+    \label{fig:imagem-sintetica-gemini}
+    \includegraphics[width=0.60\textwidth,keepaspectratio]{figuras/CAP3/ai_generated.jpg}
+    \fonte{Elaboração própria.}
+\end{figure}
+
+A anotação e a revisão das imagens foram realizadas manualmente na plataforma Roboflow\footnote{\url{https://roboflow.com/}} pela autora e por uma pessoa colaboradora, com sugestões de professores durante o processo. Foram utilizadas caixas delimitadoras (\textit{bounding boxes}), associando cada objeto à respectiva classe.
+
+Todas as pessoas e todos os animais das espécies contempladas pelo conjunto de dados que estavam visíveis nas imagens foram anotados, incluindo aqueles parcialmente ocluídos ou submersos. As caixas delimitadoras abrangeram somente a porção visível do corpo, como a parte acima da água em casos de submersão parcial.
+
+\noindent\textbf{Padrão de visualização das detecções}
+
+Para facilitar a interpretação das imagens, foi adotado um padrão de cores para as caixas delimitadoras, no qual cada cor corresponde a uma das seis classes do conjunto de dados, conforme apresentado na Tabela~\ref{tab:cores-classes}. Esse padrão é mantido nos resultados de detecção apresentados neste trabalho. Os nomes das classes complementam a identificação por cor, permitindo distinguir as categorias também em reproduções em escala de cinza.
+
+\begin{table}[H]
+    \centering
+    \caption{Correspondência entre as classes e as cores das caixas delimitadoras.}
+    \label{tab:cores-classes}
+    \begin{tabular}{cll}
+        \hline
+        \textbf{Identificador} & \textbf{Classe} & \textbf{Cor da caixa} \\
+        \hline
+        0 & \textit{cat} (gato) & \fcolorbox[RGB]{0,0,0}{255,0,0}{\rule{0pt}{1.5ex}\rule{1.5em}{0pt}}\quad Vermelho \\
+        1 & \textit{civilian} (civil) & \fcolorbox[RGB]{0,0,0}{255,255,0}{\rule{0pt}{1.5ex}\rule{1.5em}{0pt}}\quad Amarelo \\
+        2 & \textit{cow} (vaca) & \fcolorbox[RGB]{0,0,0}{0,255,0}{\rule{0pt}{1.5ex}\rule{1.5em}{0pt}}\quad Verde \\
+        3 & \textit{dog} (cachorro) & \fcolorbox[RGB]{0,0,0}{0,0,255}{\rule{0pt}{1.5ex}\rule{1.5em}{0pt}}\quad Azul \\
+        4 & \textit{horse} (cavalo) & \fcolorbox[RGB]{0,0,0}{255,0,255}{\rule{0pt}{1.5ex}\rule{1.5em}{0pt}}\quad Magenta \\
+        5 & \textit{rescuer} (socorrista) & \fcolorbox[RGB]{0,0,0}{0,255,255}{\rule{0pt}{1.5ex}\rule{1.5em}{0pt}}\quad Ciano \\
+        \hline
+    \end{tabular}
+    \fonte{Elaboração própria.}
+\end{table}
+
+As Figuras~\ref{fig:mosaico-deteccoes-dataset} e~\ref{fig:mosaico-deteccoes-yolo26m} sobrepõem as predições do RF-DETR Medium e do YOLO26m às mesmas quatro imagens. Os dois modelos foram executados em GPU NVIDIA Tesla T4 no Kaggle, em FP32 e com confiança mínima de 0,60. O RF-DETR Medium utilizou entrada de 576 pixels e o YOLO26m, de 640 pixels. A correspondência exigiu a mesma classe e IoU de pelo menos 0,50, com no máximo uma predição por objeto anotado. Os resultados para essas cenas são discutidos na Seção~\ref{sec:discussao-geral}.
+
+\begin{figure}[H]
+    \centering
+    \caption[Detecções do RF-DETR Medium em quatro imagens de validação.]{Detecções do RF-DETR Medium em quatro imagens de validação, com limiar de confiança de 0,60. As cores identificam as classes conforme a Tabela~\ref{tab:cores-classes}.}
+    \label{fig:mosaico-deteccoes-dataset}
+    \includegraphics[width=0.85\textwidth,keepaspectratio]{figuras/CAP3/mosaico_anotacoes.png}
+    \fonte{Imagens do conjunto de validação. Predições e composição de elaboração própria.}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \caption[Detecções do YOLO26m em quatro imagens de validação.]{Com confiança mínima de 0,60, o YOLO26m detectou 5 dos 13 objetos anotados nas quatro imagens.}
+    \label{fig:mosaico-deteccoes-yolo26m}
+    \includegraphics[width=0.85\textwidth,keepaspectratio]{figuras/CAP3/mosaico_anotacoes_yolo26m.png}
+    \fonte{Imagens do conjunto de validação. Predições e composição de elaboração própria.}
+\end{figure}
+
+Após as etapas de coleta, geração de imagens sintéticas, anotação, particionamento, pré-processamento e aumento de dados exclusivo do treinamento, o conjunto final utilizado nos experimentos passou a conter 3.240 imagens. A exportação da versão 4 está disponível no Roboflow Universe e no Kaggle.\footnote{Roboflow Universe: \url{https://universe.roboflow.com/ufrnprojects-xlut9/urban-disaster-monitor/dataset/4}; Kaggle: \url{https://www.kaggle.com/datasets/mariacsoares/urban-disaster-object-detection-dataset/data}.} A versão pública do conjunto de dados é disponibilizada sob a licença Creative Commons Attribution 4.0 International (CC BY 4.0).\footnote{\url{https://creativecommons.org/licenses/by/4.0/deed.pt-br}} As imagens provenientes de fontes externas permanecem sujeitas às respectivas condições de uso e atribuição verificadas em suas fontes originais.
+
+Os créditos aos conjuntos de dados provenientes do Roboflow Universe utilizados como fontes de imagens estão reunidos no Apêndice~\ref{ap:creditos-dataset}, que apresenta os projetos de origem, os responsáveis por sua disponibilização, os endereços de acesso e a licença indicada nas respectivas páginas.
+
+O Roboflow particionou as 1.903 imagens anotadas em 1.337 para treinamento, 383 para validação e 183 para teste antes do aumento de dados. Cada versão aumentada permaneceu no subconjunto da imagem da qual foi gerada. Os dez treinamentos no Kaggle utilizaram essa mesma divisão, com 2.674 imagens de treinamento após o aumento.
+
+A distribuição das imagens por origem e subconjunto, antes do aumento de dados, é apresentada na Tabela~\ref{tab:origem-particionamento-dataset}. As contagens das imagens sintéticas foram recuperadas dos registros de seis lotes de anotação na plataforma Roboflow. As quantidades de imagens reais foram obtidas pela diferença entre o total de cada subconjunto e a respectiva quantidade de imagens sintéticas.
+
+\begin{table}[htb]
+    \centering
+    \caption{Distribuição das imagens reais e sintéticas por subconjunto antes do aumento de dados.}
+    \label{tab:origem-particionamento-dataset}
+    \begin{tabular}{lrrr}
+        \hline
+        \textbf{Subconjunto} & \textbf{Reais} & \textbf{Sintéticas} & \textbf{Total} \\
+        \hline
+        Treinamento & 762 & 575 & 1.337 \\
+        Validação   & 211 & 172 & 383  \\
+        Teste       & 98  & 85  & 183  \\
+        \hline
+        Total       & 1.071 & 832 & 1.903 \\
+        \hline
+    \end{tabular}
+    \fonte{Elaboração própria.}
+\end{table}
+
+As métricas de validação e teste foram calculadas sobre subconjuntos que combinam imagens reais e sintéticas. O desempenho em fotografias reais e a contribuição das imagens sintéticas requerem avaliações separadas.
+
+Após o particionamento, as imagens passaram por pré-processamento. Foram aplicadas correção automática de orientação, redimensionamento para $640 \times 640$ pixels e ajuste de contraste. Exclusivamente no subconjunto de treinamento, foram utilizadas transformações de aumento de dados destinadas a ampliar a variabilidade visual, incluindo rotações de até $\pm 15^\circ$, cisalhamento horizontal e vertical de até $\pm 10^\circ$, variações de saturação de até $\pm 25\%$, conversão para escala de cinza em 15\% das imagens e ruído em até 0,89\% dos pixels. Cada imagem original de treinamento foi mantida e recebeu uma versão modificada adicional. Os subconjuntos de validação e teste não receberam aumento de dados.
+
+A Figura~\ref{fig:aumento-dados} apresenta exemplos de algumas das transformações aplicadas durante a preparação do conjunto de dados, permitindo visualizar as variações produzidas a partir de uma mesma imagem original.
+
+\begin{figure}[htb]
+    \centering
+    \caption{Exemplos de transformações aplicadas durante a preparação e o aumento de dados.}
+    \label{fig:aumento-dados}
+    \includegraphics[width=0.95\textwidth]{figuras/CAP3/aumento_dados.png}
+    \fonte{Elaboração própria.}
+\end{figure}
+
+Com a manutenção das 1.337 imagens originais de treinamento e a inclusão de 1.337 versões modificadas, o treinamento passou a conter 2.674 imagens. Somadas às 383 imagens de validação e às 183 de teste, essas imagens compõem o total final de 3.240. As proporções resultantes, calculadas após o aumento de dados, são apresentadas na Tabela~\ref{tab:particionamento-dataset}.
+
+\begin{table}[htb]
+    \centering
+    \caption{Particionamento do conjunto de dados utilizado nos experimentos.}
+    \label{tab:particionamento-dataset}
+    \begin{tabular}{lrr}
+        \hline
+        \textbf{Subconjunto} &
+        \textbf{Imagens} &
+        \textbf{Proporção aproximada} \\
+        \hline
+        Treinamento & 2.674 & 82,5\% \\
+        Validação   & 383  & 11,8\% \\
+        Teste       & 183  & 5,6\% \\
+        \hline
+        Total       & 3.240 & 100\% \\
+        \hline
+    \end{tabular}
+    \fonte{Elaboração própria.}
+\end{table}
+
+O particionamento do Roboflow foi mantido sem estratificação ou balanceamento adicional das classes. Como uma imagem pode conter várias categorias, a frequência de cada classe varia entre os subconjuntos.
+
+O subconjunto de treinamento foi utilizado para a atualização dos parâmetros dos modelos, enquanto o conjunto de validação foi empregado no acompanhamento do processo de treinamento, na seleção das épocas e nas comparações quantitativas apresentadas neste trabalho. O mesmo particionamento foi mantido nos experimentos com as diferentes arquiteturas, permitindo que as métricas de validação fossem obtidas sobre uma base comum de dados.
+
+\section{Treinamento dos Modelos YOLO11}
+\label{sec:experimento-yolo11}
+
+As variantes Nano, Small, Medium e Large do YOLO11 foram treinadas no Kaggle como referência para a comparação com as variantes de mesmo porte do YOLO26. As quatro variantes partiram dos pesos pré-treinados da Ultralytics e foram ajustadas às seis classes do conjunto de dados \cite{yolo11_ultralytics}.
+
+Os oito modelos YOLO seguiram a configuração comum da Tabela~\ref{tab:configuracao-yolo26}, com Ultralytics 8.4.183, entrada de $640 \times 640$ pixels, lote de quatro imagens e parâmetro \texttt{nbs=16}. Foram acompanhadas as perdas e as métricas de validação ao longo das 50 épocas.
+
+\section{Treinamento dos Modelos YOLO26}
+\label{sec:treinamento-yolo26}
+
+Foram avaliadas as variantes YOLO26n (\textit{Nano}), YOLO26s (\textit{Small}), YOLO26m (\textit{Medium}) e YOLO26l (\textit{Large}) para medir como o porte se relaciona com a qualidade das detecções e a latência \cite{jocher2026yolo26}.
+
+As quatro variantes do YOLO26 foram treinadas no Kaggle com o conjunto de dados e o particionamento apresentados na Seção~\ref{sec:metodologia-dataset}. Os treinamentos foram inicializados a partir dos pesos pré-treinados disponibilizados pela Ultralytics, utilizando transferência de aprendizado para adaptar os modelos às seis classes definidas neste trabalho: \textit{civilian}, \textit{rescuer}, \textit{dog}, \textit{cat}, \textit{horse} e \textit{cow}.
+
+A Tabela~\ref{tab:configuracao-yolo26} resume os parâmetros usados no Kaggle.
+
+\begin{table}[htb]
+    \centering
+    \caption{Configuração de treinamento do YOLO11 e do YOLO26.}
+    \label{tab:configuracao-yolo26}
+    \begin{tabular}{ll}
+        \hline
+        \textbf{Parâmetro} & \textbf{Configuração} \\
+        \hline
+        Variantes & Nano, Small, Medium e Large de cada geração \\
+        Épocas & 50 \\
+        Resolução de entrada & $640 \times 640$ pixels \\
+        \textit{Batch size} & 4 \\
+        Otimizador configurado & \texttt{auto} \\
+        Taxa nominal (\texttt{lr0}) & 0,01 \\
+        Fator final (\texttt{lrf}) & 0,01 \\
+        Semente & 0 \\
+        Modo determinístico & \texttt{true} \\
+        Lote nominal (\texttt{nbs}) & 16 \\
+        Precisão mista & Habilitada (\texttt{amp=True}) \\
+        Decaimento de pesos & $5 \times 10^{-4}$ \\
+        Aquecimento & 0 épocas \\
+        Inicialização & Pesos pré-treinados \\
+        Biblioteca & Ultralytics 8.4.183 \\
+        Ambiente & Kaggle Notebooks \\
+        GPU & NVIDIA T4 \\
+        \hline
+    \end{tabular}
+    \fonte{Elaboração própria.}
+\end{table}
+
+Com a opção \texttt{optimizer=auto}, a biblioteca seleciona o otimizador e pode substituir os valores nominais de taxa de aprendizado e momento \cite{ultralytics2026trainer}. A taxa de 0,01 na tabela é o parâmetro informado à biblioteca.
+
+Neste trabalho, a expressão \textit{YOLO26m customizado} designa o YOLO26 Medium da Ultralytics ajustado por transferência de aprendizado às seis classes do conjunto de inundações. O agrupamento posterior em cinco categorias pertence ao protocolo de comparação com o COCO (Seção~\ref{sec:protocolo-comparacao}). Os pesos \texttt{best.pt} do YOLO foram selecionados automaticamente na validação pelo maior mAP@0.5:0.95. As tabelas do histórico usam o maior mAP@0.5. As épocas de ambos os critérios constam na Tabela~\ref{tab:rastreabilidade-pesos}.
+
+\section{Treinamento dos Modelos RF-DETR}
+\label{sec:treinamento-rfdetr}
+
+Além dos modelos da família YOLO, foram realizados experimentos com o RF-DETR, permitindo avaliar uma abordagem de detecção baseada em Transformers sobre o mesmo conjunto de dados. Foram selecionadas as variantes RF-DETR Nano e RF-DETR Medium, que apresentam diferentes capacidades computacionais e permitem analisar o comportamento da arquitetura em diferentes níveis de complexidade \cite{robinson2026rfdetr}.
+
+O RF-DETR Nano e o RF-DETR Medium foram treinados no Kaggle com a mesma exportação em formato YOLO usada para o YOLO11 e o YOLO26, com a divisão e as seis classes descritas na Seção~\ref{sec:metodologia-dataset}.
+
+O treinamento utilizou a biblioteca RF-DETR 1.11.2 com acumulação de gradientes em quatro etapas. Embora o conjunto tenha sido exportado em $640 \times 640$ pixels, o RF-DETR recebeu imagens redimensionadas para as resoluções padrão de cada variante, definidas pela Roboflow \cite{roboflow_rfdetr_deteccao}. O Nano usou $384 \times 384$ pixels e o Medium, $576 \times 576$. A Tabela~\ref{tab:configuracao-rfdetr} detalha os parâmetros.
+
+\begin{table}[htb]
+    \centering
+    \caption{Configurações utilizadas no treinamento dos modelos RF-DETR.}
+    \label{tab:configuracao-rfdetr}
+    \begin{tabular}{lll}
+        \hline
+        \textbf{Parâmetro} & \textbf{RF-DETR Nano} & \textbf{RF-DETR Medium} \\
+        \hline
+        Épocas & 50 & 50 \\
+        Resolução de entrada & 384 px & 576 px \\
+        \textit{Batch size} & 4 & 4 \\
+        Acumulação de gradientes & 4 & 4 \\
+        \textit{Batch} efetivo & 16 & 16 \\
+        Taxa de aprendizado & $1 \times 10^{-4}$ & $1 \times 10^{-4}$ \\
+        Taxa do codificador & $1{,}5 \times 10^{-4}$ & $1{,}5 \times 10^{-4}$ \\
+        Decaimento de pesos & $1 \times 10^{-4}$ & $1 \times 10^{-4}$ \\
+        Agendador & \texttt{step} & \texttt{step} \\
+        Aquecimento & 0 épocas & 0 épocas \\
+        Semente fixada nos registros & 0 & 0 \\
+        Formato de exportação & YOLO & YOLO \\
+        Ambiente & Kaggle Notebooks & Kaggle Notebooks \\
+        GPU & NVIDIA T4 & NVIDIA T4 \\
+        Precisão mista & FP16 & FP16 \\
+        Biblioteca & RF-DETR 1.11.2 & RF-DETR 1.11.2 \\
+        \hline
+    \end{tabular}
+    \fonte{Elaboração própria.}
+\end{table}
+
+A acumulação de gradientes permite atualizar os pesos após quatro lotes de quatro imagens mantendo o uso de memória associado a cada lote.
+
+Os históricos abrangem as 50 épocas, numeradas de 0 a 49. Para as tabelas de resultados, foi selecionada a época com o maior mAP@0.5 de cada variante. As demais métricas globais e por classe foram extraídas dessa mesma época.
+
+As inferências utilizaram \texttt{checkpoint\_best\_total.pth}. A seleção automática considerou o maior mAP@0.5:0.95 de validação entre os pesos regulares e os pesos suavizados por média móvel exponencial (EMA). Os dois arquivos selecionados contêm pesos EMA. A Tabela~\ref{tab:rastreabilidade-pesos} identifica as épocas correspondentes.
+
+\section{Configuração Experimental, Métricas e Protocolo de Comparação}
+\label{sec:protocolo-comparacao}
+
+Todos os modelos utilizaram o mesmo conjunto de dados e o mesmo particionamento em treinamento, validação e teste. O treinamento foi utilizado para ajustar os pesos, enquanto a validação permitiu acompanhar o aprendizado e comparar as variantes. O teste foi reservado à comparação complementar entre o YOLO26m customizado e o correspondente pré-treinado no COCO, após a definição dos pesos e dos parâmetros de avaliação.
+
+As comparações principais consideraram variantes da mesma família, variantes equivalentes de YOLO11 e YOLO26 e, posteriormente, YOLO26 e RF-DETR. Para cada execução, foi selecionada a época de maior mAP@0.5 de validação disponível. As demais métricas das tabelas foram obtidas da mesma época. A avaliação por classe dos pesos YOLO foi realizada separadamente, conforme indicado nas figuras do capítulo de resultados.
+
+A Tabela~\ref{tab:rastreabilidade-pesos} distingue a época selecionada no histórico da época associada aos pesos utilizados posteriormente. Nos modelos YOLO, as métricas preservadas em cada arquivo coincidiram exatamente com uma única linha do respectivo histórico, permitindo reconstruir a época. A seleção dos pesos YOLO considerou o maior mAP@0.5:0.95 de validação.
+
+\begin{table}[H]
+    \centering
+    \caption{Relação entre épocas dos históricos e pesos utilizados nas avaliações posteriores.}
+    \label{tab:rastreabilidade-pesos}
+    \small
+    \setlength{\tabcolsep}{5pt}
+    \begin{tabular}{lccc}
+        \hline
+        \textbf{Modelo} & \textbf{Pesos} & \shortstack{\textbf{Época no}\\\textbf{histórico}} & \shortstack{\textbf{Época dos}\\\textbf{pesos}} \\
+        \hline
+        YOLO11n & \texttt{best.pt} & 49 & 50 \\
+        YOLO11s & \texttt{best.pt} & 47 & 46 \\
+        YOLO11m & \texttt{best.pt} & 50 & 48 \\
+        YOLO11l & \texttt{best.pt} & 48 & 49 \\
+        YOLO26n & \texttt{best.pt} & 47 & 50 \\
+        YOLO26s & \texttt{best.pt} & 37 & 49 \\
+        YOLO26m & \texttt{best.pt} & 50 & 50 \\
+        YOLO26l & \texttt{best.pt} & 50 & 44 \\
+        \hline
+        RF-DETR Nano & \texttt{checkpoint\_best\_total.pth} & 3 & 8 \\
+        RF-DETR Medium & \texttt{checkpoint\_best\_total.pth} & 3 & 11 \\
+        \hline
+    \end{tabular}
+    \fonte{Elaboração própria, a partir dos históricos e metadados dos pesos.}
+    \begin{minipage}{0.98\textwidth}
+        \footnotesize
+        Nota: A numeração das épocas começa em 1 para YOLO e em 0 para RF-DETR. Os dois checkpoints RF-DETR contêm pesos EMA.
+    \end{minipage}
+\end{table}
+
+Os resultados por classe do RF-DETR foram extraídos do histórico na época de maior mAP@0.5. Os resultados por classe do YOLO, por sua vez, provêm da validação final dos arquivos \texttt{best.pt} no Kaggle com Ultralytics 8.4.183. Essa validação usou as 383 imagens e entrada de 640 pixels. Os pesos dos seis modelos YOLO26 e RF-DETR também foram usados na medição de latência. O YOLO26m foi usado adicionalmente na comparação de teste e nas inferências externas. As sessões de avaliação usaram a mesma versão do conjunto de dados empregada no treinamento, conferida por SHA-256.
+
+A avaliação utilizou precisão, \textit{recall}, mAP@0.5 e mAP@0.5:0.95. Também foram consideradas métricas por classe e o F1 nas análises dentro de cada família. As definições dessas métricas são apresentadas na Seção~\ref{sec:metricas-avaliacao}. Nos registros auxiliares do YOLO, o F1 foi calculado a partir da precisão média ($\bar{P}$) e do \textit{recall} médio ($\bar{R}$) da época selecionada, pela expressão $F1 = 2\bar{P}\bar{R}/(\bar{P}+\bar{R})$. Para o RF-DETR, foi utilizado o F1 produzido pela própria biblioteca durante a validação. Como os procedimentos de agregação e seleção do limiar de confiança não foram uniformizados entre as famílias, o F1 foi mantido apenas nas análises internas de cada família.
+
+As diferenças de resolução e de avaliação entre YOLO e RF-DETR foram preservadas. Por isso, as comparações descrevem o desempenho das configurações adotadas, sem isolar o efeito da arquitetura. As configurações de treinamento são apresentadas nas Seções~\ref{sec:treinamento-yolo26} e~\ref{sec:treinamento-rfdetr}.
+
+Na comparação complementar com o COCO, os dois modelos foram avaliados nas mesmas 183 imagens de teste, com pesos e parâmetros definidos antes da avaliação. Após a definição do particionamento, uma inspeção por nome de origem e conteúdo visual identificou cópias no treinamento de pelo menos 14 das 183 imagens de teste (7,7\%) e 33 das 383 de validação (8,6\%). Esses valores são limites inferiores, pois a busca por nomes de origem pode deixar de localizar cópias com nomes diferentes.
+
+A conferência inicial comparou os \textit{hashes} dos arquivos. A regravação durante a exportação do Roboflow pode produzir arquivos diferentes para imagens com o mesmo conteúdo visual, o que limita essa forma de identificar cópias. A sobreposição diz respeito a imagens em subconjuntos distintos. As versões produzidas pelo aumento de dados foram mantidas no treinamento. A presença de cópias entre subconjuntos reduz a independência da avaliação e pode elevar as métricas, inclusive as do modelo customizado na comparação com os pesos pré-treinados no COCO.
+
+Esta versão do estudo manteve a divisão original do Roboflow como base comum dos experimentos apresentados. Corrigir a sobreposição exigiria agrupar as cópias por imagem de origem, refazer a divisão e repetir os treinamentos e as avaliações. Essas etapas estão previstas na Seção~\ref{sec:trabalhos-futuros}.
+
+A comparação com o COCO considerou cinco classes comuns aos dois modelos. Civis e socorristas foram agrupados em \textit{person}. As quatro classes de animais foram \textit{cat}, \textit{dog}, \textit{horse} e \textit{cow}.
+
+As caixas das anotações foram mantidas. Nas predições do modelo customizado, foi preservado o maior escore entre \textit{civilian} e \textit{rescuer} em cada candidato, antes da supressão de não máximos (NMS). Os dois modelos utilizaram o mesmo procedimento de NMS por classe, com IoU de 0,70 e limite de 300 detecções por imagem. As categorias do COCO fora das cinco classes comuns foram desconsideradas.
+
+A avaliação em teste utilizou a Ultralytics 8.4.183, na mesma GPU NVIDIA Tesla T4 no Kaggle e em precisão FP32, com entrada de $640 \times 640$ pixels, lote de oito imagens e sem aumento na inferência. Para o cálculo do AP, a confiança mínima foi de 0,001. Os valores de mAP correspondem à média das cinco classes.
+
+A precisão e o \textit{recall} dessa avaliação utilizaram confiança fixa de 0,25 e IoU de correspondência de 0,50. A agregação foi micro, somando verdadeiros positivos, falsos positivos e falsos negativos das cinco classes. Nos resultados de validação dos treinamentos, essas métricas foram agregadas por classe.
+
+A Tabela~\ref{tab:criterios-comparacao} resume os indicadores adotados nas comparações.
+
+\begin{table}[htb]
+    \centering
+    \caption{Critérios utilizados na comparação dos modelos.}
+    \label{tab:criterios-comparacao}
+    \begin{tabular}{ll}
+        \hline
+        \textbf{Critério} & \textbf{Indicadores considerados} \\
+        \hline
+        Comparação entre famílias & Precisão, \textit{recall} e métricas de mAP \\
+        Análise dentro de cada família & Métricas globais e F1 \\
+        Desempenho por classe & Métricas por categoria \\
+        Avaliação complementar em teste & Modelo customizado e COCO pré-treinado \\
+        \hline
+    \end{tabular}
+    \fonte{Elaboração própria.}
+\end{table}
+
+\subsection{Medição do Tempo de Inferência}
+\label{sec:protocolo-tempos}
+
+A medição de latência incluiu as quatro variantes YOLO26 e as duas RF-DETR na mesma sessão do Kaggle Notebooks, com uma GPU NVIDIA Tesla T4, FP32 e Linux. As versões foram CUDA 13.0, Python 3.13.16, PyTorch 2.11.0+cu130, Ultralytics 8.4.183 e RF-DETR 1.11.2. Foram selecionadas as dez primeiras imagens de validação em ordem de nome de arquivo. Após três chamadas de aquecimento por modelo, cada imagem foi processada três vezes, totalizando 30 medições por variante.
+
+Foi cronometrada a chamada de predição, incluindo pré-processamento, execução da rede e pós-processamento. A GPU foi sincronizada antes e depois de cada chamada para delimitar o tempo medido. Leitura das imagens, carregamento dos pesos, aquecimento e desenho das caixas ficaram fora desse intervalo. Foram calculados média, mediana e percentil 95 (P95) das durações. O limiar de confiança da medição foi de 0,25. O YOLO26 utilizou entrada de 640 pixels. Para o RF-DETR, foram utilizadas entradas de 384 pixels no Nano e 576 pixels no Medium. As implementações de predição de cada biblioteca foram mantidas, sem otimização adicional para inferência. As repetições utilizaram os mesmos pesos, sem novos treinamentos.
+
+Os tempos de treinamento dos dez modelos foram extraídos dos registros das execuções com GPU T4 no Kaggle e incluem as validações associadas ao treinamento. Em uma sessão separada com o mesmo modelo de GPU foram medidas a latência e a predição em imagem e vídeo externos. A comparação com o COCO e os mosaicos foram produzidos em outra sessão com GPU T4, com as mesmas versões de bibliotecas.
+
+\section{Testes de Inferência}
+\label{sec:testes-inferencia}
+
+O YOLO26m foi escolhido como exemplo fixo de inferência externa, mantendo a mesma variante e os mesmos pesos ajustados da comparação com o COCO. As cenas externas permitem inspecionar as predições desse detector fora do conjunto de dados. A etapa demonstra seu comportamento em dois materiais, sem comparar variantes externas.
+
+A Figura~\ref{fig:inferencia-externa-comparacao} apresenta a imagem externa antes e depois da predição pelo YOLO26m. O limiar de confiança de 0,25 determina quais caixas, classes e escores são exibidos.
+
+\begin{figure}[htb]
+    \centering
+    \caption[Comparação entre uma imagem externa ao conjunto de dados e o resultado produzido pelo YOLO26m.]{Comparação entre uma imagem externa ao conjunto de dados e o resultado produzido pelo YOLO26m com limiar de confiança de 0,25. As cores das caixas correspondem às classes apresentadas na Tabela~\ref{tab:cores-classes}.}
+    \label{fig:inferencia-externa-comparacao}
+
+    \begin{minipage}[b]{0.48\textwidth}
+        \centering
+        \includegraphics[width=\linewidth]{figuras/CAP3/imagem_externa_original.jpg}
+        \caption*{(a) Imagem original.}
+    \end{minipage}
+    \hfill
+    \begin{minipage}[b]{0.48\textwidth}
+        \centering
+        \includegraphics[width=\linewidth]{figuras/CAP3/imagem_externa_deteccao.png}
+        \caption*{(b) Resultado da inferência.}
+    \end{minipage}
+
+    \fonte{Imagem original disponível no Jornal Gazeta Regional: \url{https://gazetaregional.com.br/enchente-do-rs-o-resgate-de-animais-requer-calma-e-cuidado/}; resultado da detecção de elaboração própria.}
+\end{figure}
+\FloatBarrier
+
+Para observar o detector em uma sequência contínua, foi utilizado um vídeo público disponibilizado no YouTube pelo Corpo de Bombeiros Militar de Santa Catarina,\footnote{\url{https://youtube.com/shorts/6PuaEPbOhJU}} contendo cenas de bombeiros atuando em uma área de inundação durante o resgate de uma pessoa.
+
+A variante YOLO26m treinada no conjunto de dados desenvolvido neste trabalho foi aplicada ao vídeo com limiar de confiança de 0,25. O material foi processado quadro a quadro, permitindo avaliar qualitativamente a detecção e a classificação de indivíduos em movimento sob diferentes posições, condições de iluminação e ângulos de câmera. Em cada quadro processado, as predições foram representadas por caixas delimitadoras, rótulos de classe e respectivos valores de confiança.
+
+A Figura~\ref{fig:simulacao-video-yolo26m} apresenta dois quadros da simulação, com diferenças de enquadramento, posição dos indivíduos, oclusões e iluminação. O primeiro mostra o bote na área inundada, enquanto o segundo mostra a aproximação da margem, com regiões de sombra. Esses exemplos permitem observar variações nas predições ao longo da sequência. A análise das detecções é apresentada no capítulo de resultados.
+
+\begin{figure}[htb]
+    \centering
+    \caption[Exemplos de detecções realizadas pelo YOLO26m durante a simulação em vídeo.]{Exemplos de detecções realizadas pelo YOLO26m durante a simulação em vídeo, com limiar de confiança de 0,25. As cores das caixas correspondem às classes apresentadas na Tabela~\ref{tab:cores-classes}.}
+    \label{fig:simulacao-video-yolo26m}
+
+    \begin{minipage}[t]{0.48\textwidth}
+        \centering
+        \includegraphics[width=\linewidth]{figuras/CAP3/video_deteccao_visibilidade.png}
+        \caption*{(a) Quadro 240: bote na área inundada.}
+    \end{minipage}
+    \hfill
+    \begin{minipage}[t]{0.48\textwidth}
+        \centering
+        \includegraphics[width=\linewidth]{figuras/CAP3/video_deteccao_baixa_luminosidade.png}
+        \caption*{(b) Quadro 336: aproximação da margem, com regiões de sombra.}
+    \end{minipage}
+
+    \fonte{Elaboração própria.}
+\end{figure}
+
+A imagem externa e o vídeo foram processados com o YOLO26m na mesma sessão em GPU NVIDIA Tesla T4 do ensaio de latência no Kaggle, em FP32, com entrada de 640 pixels e confiança mínima de 0,25. Após o aquecimento, a imagem foi processada 30 vezes e o vídeo completo, três vezes, sem omissão de quadros. Foram feitas três chamadas de aquecimento antes da imagem e antes de cada passagem pelo vídeo. A GPU foi sincronizada antes e depois de cada chamada. A cronometragem abrangeu pré-processamento, execução da rede e pós-processamento. Leitura, decodificação, desenho das caixas e gravação ficaram fora desse intervalo. Foram calculados média, mediana e P95. As contagens de detecções vêm da primeira passagem do vídeo. Como os materiais carecem de anotações de referência, a análise é qualitativa.
+
+\section{Interface Interativa}
+\label{sec:interface-interativa}
+
+Como etapa complementar, foi desenvolvida uma interface interativa para demonstrar a utilização dos modelos treinados em imagens e vídeos fornecidos pelo usuário. A interface foi implementada utilizando a biblioteca Gradio e disponibilizada publicamente por meio do Hugging Face Spaces.\footnote{\url{https://huggingface.co/spaces/carolinasoares/urban-disaster-monitor-v2}} A interface organiza as inferências em duas abas, para imagens e vídeos. Em ambas, o usuário seleciona a família e a variante do modelo: Nano, Small, Medium ou Large para YOLO26, e Nano ou Medium para RF-DETR. O limiar de confiança é ajustável entre 0 e 1, permitindo controlar quais detecções são exibidas.
+
+Na aba de imagens, é possível enviar arquivos JPEG, PNG ou WebP, com até 10 MiB e 12 megapixels, ou selecionar um dos exemplos disponíveis. Após o processamento, a imagem original e o resultado são apresentados lado a lado. O resultado contém caixas delimitadoras, classes e confianças, acompanhado de uma lista das categorias identificadas e da opção de baixar a imagem processada.
+
+Na aba de vídeos, o usuário pode enviar um arquivo ou carregar o exemplo de simulação de resgate. A inferência ocorre em todos os quadros por padrão, com opções de processar a cada dois ou três quadros para reduzir o tempo de execução. Os quadros omitidos permanecem no vídeo sem anotações. A saída reúne o vídeo processado e as classes detectadas ao longo da sequência. São aceitos vídeos de até 50 MiB e 60 segundos, respeitando os limites de resolução, taxa de quadros e quantidade de quadros informados na interface.
+
+A Figura~\ref{fig:interface-interativa} apresenta a interface desenvolvida durante a execução de uma inferência em imagem, evidenciando os controles para seleção do modelo e do limiar de confiança, além da visualização da imagem processada.
+
+\begin{figure}[htb]
+    \centering
+    \caption[Interface interativa para inferência em imagens.]{Demonstração da aba de imagens da interface interativa, com inferência pelo YOLO26m e limiar de confiança de 0,30. As cores das caixas correspondem às classes da Tabela~\ref{tab:cores-classes}.}
+    \label{fig:interface-interativa}
+    \includegraphics[width=0.95\textwidth]{figuras/CAP3/interface_interativa.png}
+    \fonte{Elaboração própria.}
+\end{figure}
+
+A interface não foi utilizada como instrumento para obtenção das métricas quantitativas apresentadas neste trabalho. Sua implementação teve como finalidade demonstrar de forma prática a utilização dos detectores desenvolvidos e facilitar a realização de inferências sobre novos exemplos.
+

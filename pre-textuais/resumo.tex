@@ -1,0 +1,28 @@
+% Resumo e abstract revisados em conjunto para manter equivalência de conteúdo.
+\setlength{\absparsep}{18pt}
+
+\begin{resumo}
+
+Este trabalho avalia modelos de detecção de objetos para identificar civis, socorristas e animais em imagens de desastres, com foco em inundações urbanas e rurais. O conjunto de dados reúne 1.071 imagens reais e 832 sintéticas anotadas em seis classes (\textit{civilian}, \textit{rescuer}, \textit{dog}, \textit{cat}, \textit{horse} e \textit{cow}). Após o aumento de dados aplicado ao treinamento, o conjunto totalizou 3.240 imagens e foi publicado sob a licença CC BY 4.0. Foram treinadas quatro variantes de cada geração YOLO (YOLO11 e YOLO26) e duas do RF-DETR no Kaggle, com GPU NVIDIA Tesla T4 e 50 épocas por modelo. Os modelos foram comparados na validação por precisão, \textit{recall}, mAP@0.5 e mAP@0.5:0.95. A comparação entre as variantes do RF-DETR também apresenta o F1. O RF-DETR Medium obteve o maior mAP@0.5 (0,9501), e o YOLO26s liderou entre as variantes YOLO (0,8375). No YOLO11, os valores variaram de 0,5981 a 0,7800, com o melhor resultado na variante Nano. No RF-DETR Medium, \textit{civilian} teve o menor AP@0.5:0.95 (0,5040), e \textit{horse}, o maior (0,6832). No vídeo de resgate, as predições do YOLO26m variaram entre quadros com diferenças de iluminação, enquadramento e oclusão. O efeito isolado da luminosidade ficou em aberto. Nas condições avaliadas, o RF-DETR Medium é a escolha pelo mAP de validação. Para priorizar a latência, destaca-se o YOLO26n, o mais rápido entre os seis modelos cronometrados na Tesla T4 (10,52 ms). A sobreposição de imagens entre subconjuntos e a presença de exemplos sintéticos na avaliação limitam as conclusões sobre o desempenho em inundações reais.
+
+{\raggedright
+\noindent
+\textbf{Palavras-chave}: visão computacional; detecção de objetos; inundações; YOLO; \mbox{RF-DETR}; aprendizado profundo.\par
+}
+
+\end{resumo}
+
+\begin{resumo}[Abstract]
+
+\begin{otherlanguage*}{english}
+
+This study evaluates object detection models for identifying civilians, rescuers, and animals in disaster imagery, focusing on urban and rural floods. The dataset includes 1,071 real and 832 synthetic images annotated in six classes (\textit{civilian}, \textit{rescuer}, \textit{dog}, \textit{cat}, \textit{horse}, and \textit{cow}). After augmentation of the training set, the dataset comprised 3,240 images and was released under the CC BY 4.0 license. Four variants of each YOLO generation (YOLO11 and YOLO26) and two RF-DETR variants were trained on Kaggle for 50 epochs each using an NVIDIA Tesla T4 GPU. The models were compared on the validation set using precision, recall, mAP@0.5, and mAP@0.5:0.95. F1 was also reported for the comparison between RF-DETR variants. RF-DETR Medium achieved the highest mAP@0.5 (0.9501), and YOLO26s led among the YOLO variants (0.8375). YOLO11 scores ranged from 0.5981 to 0.7800, with the Nano variant performing best. For RF-DETR Medium, \textit{civilian} had the lowest AP@0.5:0.95 (0.5040) and \textit{horse} the highest (0.6832). In the rescue video, YOLO26m predictions varied across frames with differences in lighting, framing, and occlusion. The effect of lighting alone could not be determined. Under the conditions studied, RF-DETR Medium is the choice when validation mAP is the priority. When latency is the priority, YOLO26n is the choice among the six models timed on the Tesla T4 (10.52 ms). Image overlap across splits and the presence of synthetic images in the evaluation limit conclusions about performance in real floods.
+
+{\raggedright
+\noindent
+\textbf{Keywords}: computer vision; object detection; floods; YOLO; \mbox{RF-DETR}; deep learning.\par
+}
+
+\end{otherlanguage*}
+
+\end{resumo}

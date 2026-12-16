@@ -1,0 +1,408 @@
+\chapter[Resultados e Discussão]{Resultados e Discussão}
+\label{ch:cap4}
+
+Os resultados dos dez modelos treinados no Kaggle são apresentados por família. Os treinamentos e as avaliações usaram uma GPU NVIDIA Tesla T4 por sessão no Kaggle. A medição de latência e as inferências em materiais externos foram feitas em uma sessão. A comparação do YOLO26m com os pesos COCO e os mosaicos de validação foram produzidos em outra.
+
+\section{Resultados do YOLO11}
+\label{sec:resultados-yolo11}
+
+As variantes Nano, Small, Medium e Large do YOLO11 estabelecem a referência para a comparação com o YOLO26 sob o mesmo protocolo de treinamento.
+
+Para cada variante, foi identificada a época com o maior mAP@0.5 registrado no conjunto de validação. A Figura~\ref{fig:comparacao-yolo11-map50} apresenta a comparação desses valores.
+
+\begin{figure}[htb]
+    \centering
+    \caption{Comparação do maior mAP@0.5 de validação entre as variantes do YOLO11.}
+    \label{fig:comparacao-yolo11-map50}
+    \includegraphics[width=0.85\textwidth]{figuras/CAP4/comparacao_yolo11_map50.png}
+    \fonte{Elaboração própria.}
+\end{figure}
+
+O YOLO11n alcançou mAP@0.5 de 0,7800, seguido pelo YOLO11s (0,7763). O Medium (0,6721) e o Large (0,5981) obtiveram valores menores nesse critério.
+
+A Tabela~\ref{tab:resultados-treinamento-yolo11} mostra a precisão, o \textit{recall} e o mAP@0.5:0.95 na época de maior mAP@0.5 de cada variante.
+
+\begin{table}[htb]
+    \centering
+    \caption{Métricas associadas ao melhor resultado de mAP@0.5 durante o treinamento das variantes do YOLO11.}
+    \label{tab:resultados-treinamento-yolo11}
+    \begin{tabular}{lrrrrr}
+        \hline
+        \textbf{Modelo} &
+        \textbf{Época} &
+        \textbf{Precisão} &
+        \textbf{\textit{Recall}} &
+        \textbf{mAP@0.5} &
+        \textbf{mAP@0.5:0.95} \\
+        \hline
+        YOLO11n & 49 & 0,7868 & 0,6993 & 0,7800 & 0,4511 \\
+        YOLO11s & 47 & 0,7951 & 0,7061 & 0,7763 & 0,4250 \\
+        YOLO11m & 50 & 0,6983 & 0,6071 & 0,6721 & 0,3475 \\
+        YOLO11l & 48 & 0,6070 & 0,5598 & 0,5981 & 0,2908 \\
+        \hline
+    \end{tabular}
+    \fonte{Elaboração própria.}
+\end{table}
+
+\FloatBarrier
+A Figura~\ref{fig:evolucao-yolo11-validacao} apresenta a evolução do mAP de validação nas 50 épocas das quatro variantes do YOLO11. As guias verticais facilitam a leitura por época. As estrelas destacam, em ambos os painéis, as épocas selecionadas pelo maior mAP@0.5. As curvas apresentam crescimento mais acentuado nas primeiras épocas e ganhos menores no trecho final, com oscilações entre avaliações.
+
+\begin{figure}[H]
+    \centering
+    \caption[Evolução do mAP de validação do YOLO11.]{Evolução do mAP de validação das variantes do YOLO11 nas 50 épocas de treinamento: (a) mAP@0.5; (b) mAP@0.5:0.95. As estrelas indicam as épocas selecionadas pelo maior mAP@0.5.}
+    \label{fig:evolucao-yolo11-validacao}
+    \includegraphics[width=\textwidth]{figuras/CAP4/evolucao_yolo11_validacao.png}
+    \fonte{Elaboração própria.}
+\end{figure}
+
+Na época selecionada de cada variante, o YOLO11s teve a maior precisão e o maior \textit{recall}. O YOLO11n obteve o maior mAP@0.5:0.95 (0,4511).
+
+Além das métricas globais, foi analisado o desempenho individual das categorias. A Figura~\ref{fig:comparacao-yolo11-classes} apresenta o AP@0.5 por classe obtido em uma nova avaliação dos pesos selecionados no treinamento no conjunto de validação. Por isso, esses valores por classe não são parcelas da linha selecionada no histórico de treinamento da Tabela~\ref{tab:resultados-treinamento-yolo11}.
+
+\begin{figure}[htb]
+    \centering
+    \caption{AP@0.5 por classe das variantes do YOLO11, calculado em nova avaliação dos pesos selecionados no treinamento.}
+    \label{fig:comparacao-yolo11-classes}
+    \includegraphics[width=0.95\textwidth]{figuras/CAP4/comparacao_yolo11_classes.png}
+    \fonte{Elaboração própria.}
+\end{figure}
+
+A classe \textit{dog} teve o menor AP@0.5 nas quatro variantes, variando de 0,364 no Large a 0,606 no Nano.
+
+\section{YOLO26: Resultados e Comparação com YOLO11}
+\label{sec:resultados-yolo26}
+
+A Figura~\ref{fig:comparacao-yolo26-map50} apresenta o maior mAP@0.5 de validação por variante. O YOLO26s liderou com 0,8375, seguido de perto pelo Nano (0,8367). Large (0,8280) e Medium (0,8134) ficaram abaixo dos dois nesse critério.
+
+\begin{figure}[htb]
+    \centering
+    \caption{Comparação do melhor mAP@0.5 obtido pelas variantes do YOLO26.}
+    \label{fig:comparacao-yolo26-map50}
+    \includegraphics[width=0.85\textwidth]{figuras/CAP4/comparacao_yolo26_map50.png}
+    \fonte{Elaboração própria.}
+\end{figure}
+
+A Tabela~\ref{tab:resultados-yolo26} detalha as métricas da época selecionada por variante. Os tempos correspondem às 50 épocas de cada execução.
+
+\begin{table}[htb]
+    \centering
+    \caption{Métricas associadas ao melhor resultado de mAP@0.5 das variantes do YOLO26.}
+    \label{tab:resultados-yolo26}
+    \begin{tabular}{lrrrrr}
+        \hline
+        \textbf{Modelo} &
+        \textbf{Época} &
+        \textbf{Precisão} &
+        \textbf{\textit{Recall}} &
+        \textbf{mAP@0.5:0.95} &
+        \textbf{Tempo (min)} \\
+        \hline
+        YOLO26n & 47 & 0,8728 & 0,7493 & 0,4848 & 56,9 \\
+        YOLO26s & 37 & 0,8584 & 0,7535 & 0,4733 & 58,5 \\
+        YOLO26m & 50 & 0,8331 & 0,7325 & 0,4482 & 85,7 \\
+        YOLO26l & 50 & 0,8435 & 0,7595 & 0,4585 & 104,1 \\
+        \hline
+    \end{tabular}
+    \fonte{Elaboração própria.}
+\end{table}
+
+\FloatBarrier
+A Figura~\ref{fig:evolucao-yolo26-validacao} mostra a evolução das duas métricas de mAP para as quatro variantes ao longo das 50 épocas. As guias verticais facilitam a leitura por época. As estrelas marcam, em ambos os painéis, a época de maior mAP@0.5 de cada variante. As curvas sobem nas primeiras épocas e oscilam no trecho final.
+
+\begin{figure}[H]
+    \centering
+    \caption[Evolução do mAP de validação do YOLO26.]{Evolução do mAP de validação das variantes do YOLO26 nas 50 épocas de treinamento: (a) mAP@0.5; (b) mAP@0.5:0.95. As estrelas indicam as épocas selecionadas pelo maior mAP@0.5.}
+    \label{fig:evolucao-yolo26-validacao}
+    \includegraphics[width=\textwidth]{figuras/CAP4/evolucao_yolo26_validacao.png}
+    \fonte{Elaboração própria.}
+\end{figure}
+
+Entre as épocas selecionadas, o YOLO26n obteve a maior precisão e o maior mAP@0.5:0.95, enquanto o YOLO26l obteve o maior \textit{recall}. O Large levou 104,1 minutos para completar as 50 épocas, frente a 56,9 minutos do Nano (Tabela~\ref{tab:resultados-yolo26}).
+
+Além das métricas globais, foi analisado o desempenho de cada variante nas categorias do conjunto de dados. A Figura~\ref{fig:comparacao-yolo26-classes} apresenta o AP@0.5 por classe obtido em uma nova avaliação dos pesos selecionados no treinamento no conjunto de validação. Os valores não correspondem necessariamente à mesma execução de avaliação registrada na época selecionada para a Tabela~\ref{tab:resultados-yolo26}.
+
+\begin{figure}[htb]
+    \centering
+    \caption{AP@0.5 por classe das variantes do YOLO26, calculado em nova avaliação dos pesos selecionados no treinamento.}
+    \label{fig:comparacao-yolo26-classes}
+    \includegraphics[width=0.95\textwidth]{figuras/CAP4/comparacao_yolo26_classes.png}
+    \fonte{Elaboração própria.}
+\end{figure}
+
+A classe \textit{dog} manteve o menor AP@0.5 no YOLO26, entre 0,661 e 0,690. A classe \textit{horse} teve o maior AP@0.5 nas quatro variantes.
+
+Para verificar as diferenças entre as duas gerações da família YOLO avaliadas neste trabalho, foram comparadas variantes equivalentes do YOLO11 e do YOLO26. A Figura~\ref{fig:comparacao-yolo11-yolo26} apresenta os melhores valores de mAP@0.5 registrados durante o treinamento de cada configuração.
+
+\begin{figure}[htb]
+    \centering
+    \caption[Comparação de mAP@0.5 entre YOLO11 e YOLO26.]{Comparação do melhor mAP@0.5 entre variantes equivalentes do YOLO11 e do YOLO26.}
+    \label{fig:comparacao-yolo11-yolo26}
+    \includegraphics[width=0.90\textwidth]{figuras/CAP4/comparacao_yolo11_yolo26.png}
+    \fonte{Elaboração própria.}
+\end{figure}
+
+O YOLO26 superou o YOLO11 em mAP@0.5 nos quatro pares de mesmo porte. A diferença foi menor no par Nano (cerca de 0,057) e maior no par Large (cerca de 0,230). Esses ganhos descrevem as duas gerações sob o protocolo adotado. As execuções não isolam o efeito de componentes específicos, como o módulo de predição.
+
+\section{Comparação com o Modelo Pré-treinado no COCO no Conjunto de Teste}
+\label{sec:comparacao-custom-coco}
+
+Como avaliação complementar, foram comparados os pesos fixados do YOLO26m customizado e do correspondente pré-treinado no COCO nas mesmas 183 imagens de teste, com 702 anotações, em GPU Tesla T4 no Kaggle. O protocolo foi definido antes dessa avaliação, utilizando as mesmas cinco classes, resolução de entrada e implementação de cálculo para ambos, conforme descrito na Seção~\ref{sec:protocolo-comparacao}. A Figura~\ref{fig:comparacao-custom-coco} apresenta os resultados nesse subconjunto. Precisão e \textit{recall} utilizam agregação micro, confiança de 0,25 e IoU de correspondência de 0,50. Os valores de mAP são médias das cinco categorias e utilizam as curvas de AP.
+
+\begin{figure}[htb]
+    \centering
+    \caption[Comparação entre YOLO26m customizado e pré-treinado no COCO.]{Comparação dos pesos YOLO26m customizado e pré-treinado no COCO nas 183 imagens de teste, sob taxonomia comum de cinco classes. Precisão e \textit{recall} micro em confiança 0,25 e IoU 0,50.}
+    \label{fig:comparacao-custom-coco}
+    \includegraphics[width=0.95\textwidth]{figuras/CAP4/customyolo26.png}
+    \fonte{Elaboração própria.}
+\end{figure}
+
+O YOLO26m customizado atingiu 0,8145 de mAP@0.5 e 0,4468 de mAP@0.5:0.95. Os pesos COCO alcançaram 0,7912 e 0,4129. Com confiança de 0,25 e IoU de 0,50, o modelo customizado recuperou uma fração maior dos objetos anotados (\textit{recall} de 0,7593 ante 0,7179), com precisão menor (0,7311 ante 0,7648). O número de objetos anotados sem detecção caiu de 198 para 169, enquanto os falsos positivos subiram de 155 para 196. Em busca e resgate, deixar de indicar uma pessoa pode ter consequências mais graves que gerar um alerta extra. Os totais de erros reúnem as cinco classes, incluindo animais.
+
+Para a classe \textit{person}, que reúne civis e socorristas, o AP@0.5 foi de 0,7844 com os pesos customizados e de 0,6882 com os pesos COCO. Esse AP resume a curva de precisão e \textit{recall} da classe ao variar a confiança. Para escolher um limiar de alerta, interessa medir o \textit{recall} de pessoas e a quantidade de falsos alertas nesse ponto de operação.
+
+Pelo menos 14 imagens do teste possuem cópias no treinamento, conforme a Seção~\ref{sec:protocolo-comparacao}. Essa sobreposição reduz a independência do teste e pode favorecer o modelo customizado. Os pesos têm históricos de treinamento diferentes, o que dificulta separar o efeito do conjunto especializado. Como cada variante foi treinada uma vez, a variabilidade entre execuções permanece em aberto.
+
+\section{Resultados do RF-DETR e Comparação com YOLO26}
+\label{sec:resultados-rfdetr}
+
+Os experimentos com RF-DETR evidenciaram diferenças entre as variantes Nano e Medium. Para cada execução, foi selecionada a época com o maior mAP@0.5 disponível, e as demais métricas foram obtidas da mesma linha de avaliação. Sob esse critério, a variante Medium apresentou resultados superiores nas principais métricas. A Figura~\ref{fig:comparacao-rfdetr} apresenta a comparação das métricas globais entre as duas variantes.
+
+\begin{figure}[htb]
+    \centering
+    \caption{Comparação das métricas de precisão, \textit{recall}, F1 e mAP@0.5 nas épocas selecionadas do RF-DETR Nano e do RF-DETR Medium.}
+    \label{fig:comparacao-rfdetr}
+    \includegraphics[width=0.90\textwidth]{figuras/CAP4/comparacao_rfdetr.png}
+    \fonte{Elaboração própria.}
+\end{figure}
+
+A Tabela~\ref{tab:comparacao-rfdetr} apresenta a comparação das métricas globais entre as duas variantes.
+
+\begin{table}[htb]
+    \centering
+    \caption{Métricas obtidas nas épocas de maior mAP@0.5 disponível das variantes RF-DETR.}
+    \label{tab:comparacao-rfdetr}
+    \resizebox{\textwidth}{!}{%
+    \begin{tabular}{lrrrrrr}
+        \hline
+        \textbf{Modelo} & \textbf{Época} & \textbf{Precisão} & \textbf{\textit{Recall}} & \textbf{F1} & \textbf{mAP@0.5} & \textbf{mAP@0.5:0.95} \\
+        \hline
+        RF-DETR Nano & 3 & 0,9109 & 0,8371 & 0,8713 & 0,9049 & 0,5464 \\
+        RF-DETR Medium & 3 & 0,9178 & 0,9041 & 0,9099 & 0,9501 & 0,5937 \\
+        \hline
+    \end{tabular}%
+    }
+    \fonte{Elaboração própria.}
+\end{table}
+
+\FloatBarrier
+A Figura~\ref{fig:evolucao-rfdetr-validacao} cobre as 50 épocas, numeradas de 0 a 49. As guias verticais facilitam a leitura por época. O maior mAP@0.5 ocorreu na época 3 em ambas as variantes. Os maiores valores de mAP@0.5:0.95 ocorreram nas épocas 8 (Nano) e 11 (Medium), que correspondem aos pesos EMA escolhidos para inferência.
+
+\begin{figure}[H]
+    \centering
+    \caption[Evolução do mAP de validação do RF-DETR.]{Evolução do mAP de validação do RF-DETR Nano e Medium nas 50 épocas de treinamento: (a) mAP@0.5; (b) mAP@0.5:0.95. As estrelas indicam as épocas selecionadas pelo maior mAP@0.5 em ambos os painéis.}
+    \label{fig:evolucao-rfdetr-validacao}
+    \includegraphics[width=\textwidth]{figuras/CAP4/evolucao_rfdetr_validacao.png}
+    \fonte{Elaboração própria.}
+\end{figure}
+
+O aumento do Nano para o Medium foi de 0,0452 em mAP@0.5 e de aproximadamente 0,0670 em \textit{recall}, com acréscimo de cerca de 0,007 na precisão. Como cada variante foi treinada uma vez, a estabilidade das diferenças entre execuções permanece indeterminada.
+
+Além das métricas agregadas, foi analisado o comportamento das duas variantes nas diferentes categorias do conjunto de dados. A Figura~\ref{fig:comparacao-rfdetr-classes} apresenta o AP@0.5:0.95 por classe nas épocas selecionadas dos modelos Nano e Medium.
+
+\begin{figure}[htb]
+    \centering
+    \caption{Comparação do AP@0.5:0.95 por classe entre RF-DETR Nano e RF-DETR Medium.}
+    \label{fig:comparacao-rfdetr-classes}
+    \includegraphics[width=0.95\textwidth]{figuras/CAP4/comparacao_rfdetr_classes.png}
+    \fonte{Elaboração própria.}
+\end{figure}
+
+A Tabela~\ref{tab:comparacao-rfdetr-classes} apresenta o AP@0.5:0.95 por classe nas mesmas épocas selecionadas para as métricas globais.
+
+\begin{table}[htb]
+    \centering
+    \caption{AP@0.5:0.95 por classe nas épocas selecionadas das variantes RF-DETR.}
+    \label{tab:comparacao-rfdetr-classes}
+    \begin{tabular}{lrr}
+        \hline
+        \textbf{Classe} & \textbf{RF-DETR Nano} & \textbf{RF-DETR Medium} \\
+        \hline
+        \textit{cat} & 0,5324 & 0,5916 \\
+        \textit{civilian} & 0,4780 & 0,5040 \\
+        \textit{cow} & 0,5289 & 0,5930 \\
+        \textit{dog} & 0,5082 & 0,5598 \\
+        \textit{horse} & 0,6553 & 0,6832 \\
+        \textit{rescuer} & 0,5576 & 0,5955 \\
+        \hline
+    \end{tabular}
+    \fonte{Elaboração própria.}
+\end{table}
+
+O Medium apresentou valores superiores de AP@0.5:0.95 nas seis classes. \textit{Horse} teve o maior valor em ambas as variantes, e \textit{civilian}, o menor.
+
+Entre as famílias, o RF-DETR Medium obteve o maior mAP@0.5 nos registros selecionados da validação. A ordem de desempenho dos dez modelos se refere a esse subconjunto, também usado para selecionar as épocas. A distinção entre civis e socorristas foi avaliada na validação.
+
+Para detalhar a comparação entre as famílias, foram analisadas especificamente as variantes YOLO26m e RF-DETR Medium. A diferença de aproximadamente 0,1367 no mAP@0.5 favoreceu o RF-DETR Medium, que também apresentou maior mAP@0.5:0.95. Os valores completos são apresentados na Tabela~\ref{tab:comparacao-rfdetr-yolo26m}. A Figura~\ref{fig:comparacao-rfdetr-yolo26m} apresenta essa comparação por meio das métricas de mAP, precisão e \textit{recall}.
+
+\begin{figure}[htbp]
+    \centering
+    \caption{Comparação entre RF-DETR Medium e YOLO26m nas métricas globais de detecção.}
+    \label{fig:comparacao-rfdetr-yolo26m}
+
+    \includegraphics[width=0.80\textwidth,keepaspectratio]{figuras/CAP4/comparacao_rfdetr_yolo26m_map.png}
+
+    \textit{(a) Comparação de mAP@0.5 e mAP@0.5:0.95.}
+
+    \vspace{0.5cm}
+
+    \includegraphics[width=0.80\textwidth,keepaspectratio]{figuras/CAP4/comparacao_rfdetr_yolo26m_pr.png}
+
+    \textit{(b) Comparação de precisão e \textit{recall}.}
+
+    \fonte{Elaboração própria.}
+\end{figure}
+\FloatBarrier
+
+A Tabela~\ref{tab:comparacao-rfdetr-yolo26m} reúne os valores das avaliações selecionadas. O F1 é apresentado na comparação entre as variantes do RF-DETR, conforme o protocolo da Seção~\ref{sec:protocolo-comparacao}.
+
+\begin{table}[htbp]
+    \centering
+    \caption{Comparação entre RF-DETR Medium e YOLO26m nas épocas de maior mAP@0.5 disponível.}
+    \label{tab:comparacao-rfdetr-yolo26m}
+    \resizebox{\textwidth}{!}{%
+    \begin{tabular}{lrrrrr}
+        \hline
+        \textbf{Modelo} & \textbf{Época} & \textbf{Precisão} & \textbf{\textit{Recall}} & \textbf{mAP@0.5} & \textbf{mAP@0.5:0.95} \\
+        \hline
+        YOLO26m & 50 & 0,8331 & 0,7325 & 0,8134 & 0,4482 \\
+        RF-DETR Medium & 3 & 0,9178 & 0,9041 & 0,9501 & 0,5937 \\
+        \hline
+    \end{tabular}%
+    }
+    \fonte{Elaboração própria.}
+\end{table}
+\FloatBarrier
+
+O RF-DETR Medium também apresentou maior precisão e \textit{recall} nos registros selecionados. Esses valores descrevem a proporção de predições corretas e de objetos recuperados nos pontos de operação de cada avaliação.
+
+Os modelos YOLO26 foram treinados com entrada de $640 \times 640$ pixels e o RF-DETR Medium, com $576 \times 576$ pixels. Cada biblioteca também adotou procedimentos próprios de cálculo e agregação das métricas. Essas diferenças limitam a atribuição dos resultados à arquitetura.
+
+A escolha de um detector para aplicação prática também não depende apenas do maior valor de mAP. Tempo de inferência, consumo de memória e disponibilidade de recursos computacionais podem influenciar a seleção do modelo, especialmente em aplicações de processamento contínuo de imagens. A Seção~\ref{sec:resultados-tempos} complementa essa análise com os tempos registrados de treinamento e uma medição de latência em GPU Tesla T4 no Kaggle. A medição cobre a predição de uma imagem por chamada.
+
+\section{Tempos de Treinamento e Inferência}
+\label{sec:resultados-tempos}
+
+A Figura~\ref{fig:tempo-treinamento-yolo26} mostra como o tempo acumulado avançou ao longo das 50 épocas do YOLO26. A Tabela~\ref{tab:treinamento-tamanho} reúne a duração dos dez treinamentos na GPU T4 e o tamanho dos arquivos usados em inferência. O tamanho em disco depende do formato salvo por cada biblioteca. O consumo de memória durante a execução requer uma medição própria.
+
+\begin{table}[htb]
+    \centering
+    \caption{Duração do treinamento em GPU e tamanho em disco dos arquivos de pesos.}
+    \label{tab:treinamento-tamanho}
+    \begin{tabular}{lrr}
+        \toprule
+        \textbf{Modelo} & \textbf{Treinamento (min)} & \textbf{Arquivo de pesos (MB)} \\
+        \midrule
+        YOLO11n & 39,6 & 5,5 \\
+        YOLO11s & 43,0 & 19,2 \\
+        YOLO11m & 75,7 & 40,5 \\
+        YOLO11l & 97,1 & 51,2 \\
+        YOLO26n & 56,9 & 5,5 \\
+        YOLO26s & 58,5 & 20,3 \\
+        YOLO26m & 85,7 & 44,0 \\
+        YOLO26l & 104,1 & 53,0 \\
+        RF-DETR Nano & 112,6 & 121,0 \\
+        RF-DETR Medium & 198,7 & 133,9 \\
+        \bottomrule
+    \end{tabular}
+    \fonte{Elaboração própria, com base nos registros do Kaggle e no tamanho dos arquivos.}
+\end{table}
+
+\begin{figure}[htb]
+    \centering
+    \caption{Duração registrada das 50 épocas de treinamento das variantes do YOLO26.}
+    \label{fig:tempo-treinamento-yolo26}
+    \includegraphics[width=0.90\textwidth]{figuras/CAP4/tempo_treinamento_yolo26.png}
+    \fonte{Elaboração própria.}
+\end{figure}
+
+A Figura~\ref{fig:tempo-inferencia-gpu} apresenta a latência média de predição das variantes YOLO26 e RF-DETR em GPU Tesla T4 no Kaggle. O YOLO26n apresentou a menor média (10,52 ms).
+
+\begin{figure}[htb]
+    \centering
+    \caption[Latência média de inferência em GPU no Kaggle.]{Latência média de inferência em GPU Tesla T4 no Kaggle, com 30 medições por modelo em dez imagens de validação.}
+    \label{fig:tempo-inferencia-gpu}
+    \includegraphics[width=0.95\textwidth]{figuras/CAP4/tempo_inferencia_gpu.png}
+    \fonte{Elaboração própria.}
+\end{figure}
+
+A Tabela~\ref{tab:tempos-inferencia} detalha média, mediana e P95, incluindo pré-processamento, execução da rede e pós-processamento. O P95 sintetiza a região superior das durações observadas, sem representar um limite máximo garantido. A taxa equivalente em imagens por segundo foi calculada como $1000/\text{latência média em ms}$.
+
+\begin{table}[htb]
+    \centering
+    \caption{Estatísticas de inferência em GPU Tesla T4 no Kaggle, calculadas sobre 30 medições por modelo.}
+    \label{tab:tempos-inferencia}
+    \small
+    \begin{tabular}{lrrrrr}
+        \toprule
+        \textbf{Modelo} & \shortstack{\textbf{Entrada}\\\textbf{(px)}} & \shortstack{\textbf{Média}\\\textbf{(ms)}} & \shortstack{\textbf{Mediana}\\\textbf{(ms)}} & \shortstack{\textbf{P95}\\\textbf{(ms)}} & \shortstack{\textbf{Taxa}\\\textbf{(imagens/s)}} \\
+        \midrule
+        YOLO26n & 640 & 10,52 & 10,21 & 12,26 & 95,04 \\
+        YOLO26s & 640 & 14,85 & 14,48 & 16,38 & 67,34 \\
+        YOLO26m & 640 & 33,75 & 33,85 & 35,71 & 29,63 \\
+        YOLO26l & 640 & 43,30 & 43,13 & 44,68 & 23,09 \\
+        RF-DETR Nano & 384 & 20,17 & 20,09 & 22,14 & 49,59 \\
+        RF-DETR Medium & 576 & 38,19 & 36,58 & 48,80 & 26,18 \\
+        \bottomrule
+    \end{tabular}
+    \fonte{Elaboração própria.}
+\end{table}
+\FloatBarrier
+
+A latência média cresceu com o porte dentro de cada família. O RF-DETR Medium levou 38,19 ms em média, ante 43,30 ms do YOLO26l. Seus arquivos de pesos ocupam 133,9 MB e 53,0 MB, respectivamente, conforme a Tabela~\ref{tab:treinamento-tamanho}. O tamanho em disco descreve o armazenamento dos pesos. A latência foi medida após carregá-los e abrange o pré-processamento, a execução da rede e o pós-processamento.
+
+O RF-DETR Medium recebeu entradas de $576 \times 576$ pixels, com 19\% menos pixels que as de $640 \times 640$ do YOLO26l. Essa diferença pode contribuir para a menor média. Como o ensaio manteve a resolução e a implementação de predição de cada modelo, os tempos descrevem as configurações completas. No P95, a ordem se inverteu. O RF-DETR Medium registrou 48,80 ms e o YOLO26l, 44,68 ms.
+
+\section{Inferência em Imagem e Vídeo Externos}
+\label{sec:resultados-inferencia}
+
+O YOLO26m customizado foi escolhido para demonstrar, em cenas externas, o comportamento do mesmo detector avaliado no teste com o COCO (Seção~\ref{sec:comparacao-custom-coco}). A imagem de inundação e o vídeo de resgate ilustram suas predições com confiança mínima de 0,25. A comparação de qualidade entre as variantes, incluindo o RF-DETR, foi feita no conjunto de validação.
+
+Na imagem da Figura~\ref{fig:inferencia-externa-comparacao}, o YOLO26m produziu seis caixas, três com o rótulo \textit{dog}, duas com \textit{civilian} e uma com \textit{rescuer}. A sobreposição à imagem original mostra como o detector localizou pessoas e animais na mesma cena.
+
+No vídeo, o rótulo \textit{rescuer} foi o mais frequente, em 252 quadros da primeira passagem. Nos exemplos da Figura~\ref{fig:simulacao-video-yolo26m}, o modelo previu duas caixas dessa classe no quadro 240, com o bote na área inundada, e cinco no quadro 336, durante a aproximação da margem. A posição das pessoas, o enquadramento, a oclusão e a iluminação variam entre os dois exemplos. A variação simultânea desses fatores limita a interpretação do efeito da luminosidade sobre as predições.
+
+Na primeira passagem, 326 dos 384 quadros (84,9\%) tiveram ao menos uma caixa acima do limiar e 58 ficaram sem caixas. Além de \textit{rescuer}, surgiram os rótulos \textit{civilian} em 81 quadros, \textit{cow} em 32, \textit{horse} em dez e \textit{dog} em sete. Um mesmo quadro pode conter vários rótulos. Essas frequências descrevem as saídas do detector. Para estimar \textit{recall} e falsos positivos nos materiais externos seriam necessárias anotações de referência.
+
+A Tabela~\ref{tab:tempos-inferencia-externa} complementa a análise visual com o custo da predição na GPU Tesla T4 do Kaggle. A medição reuniu 30 chamadas sobre a imagem e três passagens pelos 384 quadros do vídeo, totalizando 1.152 chamadas para a sequência. Os tempos seguem o protocolo de predição da Seção~\ref{sec:testes-inferencia}.
+
+\begin{table}[htb]
+    \centering
+    \caption{Tempos de predição do YOLO26m nos materiais externos, em GPU Tesla T4 no Kaggle, com entrada de 640 pixels e confiança mínima de 0,25.}
+    \label{tab:tempos-inferencia-externa}
+    \begin{tabular}{lrrrr}
+        \toprule
+        \textbf{Material} & \textbf{Chamadas} & \shortstack{\textbf{Média}\\\textbf{(ms)}} & \shortstack{\textbf{Mediana}\\\textbf{(ms)}} & \shortstack{\textbf{P95}\\\textbf{(ms)}} \\
+        \midrule
+        Imagem externa & 30 & 34,61 & 34,50 & 36,77 \\
+        Quadros do vídeo & 1.152 & 29,00 & 28,88 & 31,11 \\
+        \bottomrule
+    \end{tabular}
+    \fonte{Elaboração própria.}
+\end{table}
+
+As chamadas de predição somaram em média 11,14 segundos por passagem, equivalentes a 34,49 quadros por segundo, acima da cadência nominal de 30 do vídeo. Avaliar a operação em tempo real exige cronometrar o fluxo completo, incluindo decodificação, desenho das caixas e gravação.
+
+\FloatBarrier
+
+\section{Discussão Geral}
+\label{sec:discussao-geral}
+
+Entre as variantes YOLO26, o Nano obteve mAP@0.5 de 0,8367, próximo ao do Small (0,8375) e acima do Large (0,8280). O Nano também demandou menos armazenamento (5,5 MB frente a 53,0 MB do Large) e teve menor latência média na Tesla T4 (10,52 ms frente a 43,30 ms). Esses resultados favorecem o Nano quando o tempo de resposta e o armazenamento são prioridades. O Large apresentou \textit{recall} global ligeiramente maior na validação (0,7595 frente a 0,7493). A escolha para busca e resgate depende também do \textit{recall} de pessoas nas condições de uso.
+
+O RF-DETR Medium liderou em mAP@0.5 de validação. As diferenças de resolução e de avaliação entre as famílias limitam a atribuição desse resultado à arquitetura.
+
+Nos mosaicos das Figuras~\ref{fig:mosaico-deteccoes-dataset} e~\ref{fig:mosaico-deteccoes-yolo26m}, com confiança mínima de 0,60, o RF-DETR Medium encontrou os 13 objetos anotados. O YOLO26m encontrou todos os objetos nas duas primeiras cenas, um de quatro na terceira e nenhum de cinco na quarta. As caixas exibidas corresponderam a anotações da mesma classe com IoU de pelo menos 0,50.
+
+Nas avaliações por classe, \textit{dog} teve o menor AP@0.5 nos modelos YOLO, e \textit{civilian} teve o menor AP@0.5:0.95 nas variantes RF-DETR. A distinção entre civis e socorristas se baseou em indícios visuais de atuação no resgate. O efeito individual de fatores como escala e oclusão ficou em aberto.
+
+O teste com o COCO incluiu 85 imagens sintéticas e pelo menos 14 imagens com cópias no treinamento. A sobreposição pode favorecer os pesos ajustados. Nas cenas externas, houve sobreposição de caixas de classes distintas sobre uma mesma pessoa. Medir a frequência desse tipo de ocorrência requer materiais anotados.

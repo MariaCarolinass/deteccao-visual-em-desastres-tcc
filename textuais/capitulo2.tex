@@ -1,0 +1,216 @@
+\chapter[Fundamentação Teórica]{Fundamentação Teórica}
+\label{ch:fundamentacao-teorica}
+
+Este capítulo apresenta os conceitos necessários para a compreensão do problema investigado e das abordagens utilizadas neste trabalho. Inicialmente, são discutidos os desastres urbanos e as operações de resposta. Em seguida, são apresentados os fundamentos de aprendizado profundo e Visão Computacional, com ênfase na tarefa de detecção de objetos. Também são abordadas as arquiteturas da família YOLO e os detectores baseados em Transformers, com destaque para o DETR e o RF-DETR. Por fim, são discutidos os conjuntos de dados voltados à detecção em cenários de desastres e as métricas utilizadas para a avaliação dos modelos.
+
+\section{Desastres Urbanos e Operações de Resposta}
+\label{sec:desastres-resposta}
+
+Os desastres estão associados à interação entre eventos perigosos e condições de exposição, vulnerabilidade e capacidade das populações e das instituições. Dessa forma, eventos de características semelhantes podem produzir consequências distintas conforme as condições sociais, econômicas, ambientais e estruturais do local atingido. Nos espaços urbanos, a concentração populacional, a ocupação de áreas suscetíveis e a dependência de sistemas de infraestrutura interligados podem ampliar os danos humanos, materiais, econômicos e ambientais \cite{undrr2017terminology,ipcc2022}.
+
+A ocupação de encostas, margens de rios e outras áreas suscetíveis, associada à infraestrutura insuficiente e ao crescimento urbano não planejado, pode aumentar a exposição da população a eventos como inundações e movimentos de massa. Além disso, fatores como precariedade habitacional, desigualdade socioeconômica e acesso limitado a serviços públicos podem aumentar a vulnerabilidade e reduzir a capacidade de preparação e recuperação das comunidades. Os impactos também podem comprometer sistemas de transporte, energia, comunicação, abastecimento de água e atendimento à saúde, dificultando a continuidade dos serviços essenciais e as operações de resposta \cite{ipcc2022}.
+
+No Brasil, o Atlas Digital de Desastres no Brasil reúne informações oficiais sobre ocorrências, danos humanos, danos materiais e prejuízos econômicos associados aos desastres registrados no território nacional. Esses dados possibilitam a análise espacial e temporal das ocorrências e fornecem subsídios para pesquisas, políticas públicas e ações voltadas à redução de riscos \cite{atlasdesastres2023}. A distribuição dos protocolos registrados segundo os diferentes grupos de desastre é apresentada na Figura~\ref{fig:protocolos-grupo-desastre}.
+
+\begin{figure}[htb]
+    \centering
+    \caption{Distribuição dos protocolos por grupo de desastre no Brasil,
+    no período de 1991 a 2025.}
+    \label{fig:protocolos-grupo-desastre}
+    \includegraphics[width=0.85\textwidth]{figuras/CAP2/protocolos_grupo_desastre.png}
+    \fonte{\citeonline{atlasdesastres2023}.}
+\end{figure}
+
+Considerando o período de 1991 a 2025, observa-se que os grupos climatológico e hidrológico concentram a maior parcela dos protocolos registrados, evidenciando a relevância desses grupos de desastres no contexto nacional.
+
+A Política Nacional de Proteção e Defesa Civil (PNPDEC) foi instituída pela Lei nº 12.608/2012, que também dispõe sobre o Sistema Nacional de Proteção e Defesa Civil (SINPDEC) \cite{brasil2012}. Posteriormente, a Lei nº 14.750/2023 alterou esse marco legal e passou a explicitar conceitos e ações relacionados à proteção e à defesa civil e à resposta a desastres \cite{brasil2023}.
+
+Nas operações de resposta, a obtenção rápida de informações sobre o ambiente atingido é importante para a definição de prioridades e para o direcionamento dos recursos disponíveis. Essas operações podem incluir busca e salvamento de vítimas, primeiros socorros, assistência à população, restabelecimento de serviços essenciais e remoção de escombros \cite{brasil2023}. Em áreas de difícil acesso ou que apresentam riscos às equipes, drones podem ser empregados em atividades de mapeamento, monitoramento e apoio a operações de busca e salvamento \cite{daud2022drones}. As imagens obtidas por esses dispositivos também podem servir como fonte de informação para sistemas automatizados de análise visual, estabelecendo uma conexão entre as operações de resposta e as técnicas de Visão Computacional abordadas nas seções seguintes.
+
+Embora os desastres discutidos nesta seção incluam diferentes eventos e impactos urbanos, o conjunto de dados deste trabalho tem um recorte mais específico: imagens de inundações. As cenas contemplam ambientes urbanos e rurais e situações envolvendo pessoas, equipes de resgate e animais. A construção e a composição desse conjunto são detalhadas na Seção~\ref{sec:metodologia-dataset}.
+
+\section{Aprendizado Profundo e Visão Computacional}
+\label{sec:aprendizado-profundo-visao}
+
+Uma rede neural organiza operações matemáticas em camadas. Os pesos são parâmetros numéricos que determinam como cada camada combina as informações recebidas. No treinamento supervisionado de um detector, a rede processa imagens anotadas e uma função de perda mede a diferença entre as predições e as anotações. A retropropagação calcula como os pesos influenciam a perda, e o otimizador usa essa informação para ajustá-los a cada atualização. Repetindo esse processo, as camadas aprendem representações dos dados. Na inferência, a rede aplica os pesos aprendidos a novas imagens \cite{goodfellow2016}.
+
+No processamento de imagens, as redes neurais profundas possibilitaram avanços significativos na extração automática de características visuais. As redes neurais convolucionais (\textit{Convolutional Neural Networks} -- CNNs) exploram estruturas espaciais presentes nas imagens e podem aprender representações progressivamente mais complexas ao longo de suas camadas. Uma estrutura típica de CNN envolve etapas sucessivas de convolução e redução espacial, seguidas por camadas responsáveis pela produção da saída, conforme ilustrado na Figura~\ref{fig:arquitetura-cnn}. Entre os avanços nessa área, as redes residuais introduziram conexões que facilitam o treinamento de arquiteturas mais profundas e ampliaram sua aplicação em tarefas de reconhecimento e detecção de objetos \cite{he2016resnet}.
+
+\begin{figure}[htb]
+    \centering
+    \caption{Arquitetura geral de uma rede neural convolucional.}
+    \label{fig:arquitetura-cnn}
+    \includegraphics[width=1.00\textwidth,keepaspectratio]{figuras/CAP2/arquitetura_cnn.png}
+    \fonte{\citeonline{amidi2019cnn}.}
+\end{figure}
+
+A Visão Computacional utiliza métodos computacionais para extrair e interpretar informações presentes em imagens e vídeos, abrangendo tarefas como classificação, detecção de objetos e segmentação. Além das arquiteturas convolucionais, o uso de mecanismos de atenção e Transformers passou a representar uma alternativa importante para o processamento visual. O Vision Transformer (ViT), por exemplo, demonstrou que uma imagem pode ser dividida em regiões menores, denominadas \textit{patches}, e processada como uma sequência de elementos por uma arquitetura Transformer \cite{dosovitskiy2021vit}. A organização geral dessa arquitetura é apresentada na Figura~\ref{fig:vision-transformer}, na qual os \textit{patches} são convertidos em representações vetoriais, combinados com informações posicionais e processados pelo codificador Transformer.
+
+\begin{figure}[htb]
+    \centering
+    \caption{Visão geral da arquitetura Vision Transformer (ViT).}
+    \label{fig:vision-transformer}
+    \includegraphics[width=0.95\textwidth]{figuras/CAP2/vision_transformer.png}
+    \fonte{\citeonline{dosovitskiy2021vit}, Figura 1.}
+\end{figure}
+
+Em cenários de desastres, técnicas de aprendizado profundo e Visão Computacional podem auxiliar na análise automatizada de imagens obtidas por câmeras, drones e outros dispositivos de monitoramento. A identificação automática de elementos presentes nessas imagens pode contribuir para a obtenção de informações sobre as áreas afetadas. Entretanto, a aplicação desses métodos depende tanto da arquitetura utilizada quanto da disponibilidade de dados representativos das condições do ambiente, especialmente em situações que envolvem cenas visualmente complexas \cite{rahnemoonfar2021floodnet}. A detecção de objetos, tarefa central deste trabalho, é abordada em maior detalhe na seção seguinte.
+
+\section{Detecção de Objetos}
+\label{sec:deteccao-objetos}
+
+A detecção de objetos é uma tarefa de Visão Computacional que combina o reconhecimento das categorias presentes em uma imagem com a localização espacial de cada objeto identificado. Diferentemente da classificação de imagens, que atribui uma categoria à imagem como um todo, a detecção busca identificar individualmente os objetos de interesse, geralmente representando cada predição por uma caixa delimitadora, um rótulo de classe e um valor de confiança. Essa característica permite localizar simultaneamente múltiplos elementos em imagens e vídeos, sendo utilizada em aplicações que exigem reconhecimento e localização de objetos no ambiente \cite{ren2015fasterrcnn,redmon2016}.
+
+Diferentes arquiteturas foram propostas para realizar essa tarefa. Detectores baseados em regiões, como o Faster R-CNN, utilizam uma etapa de geração de propostas de regiões candidatas antes da classificação e do refinamento das caixas delimitadoras \cite{ren2015fasterrcnn}. Em contraste, a família YOLO foi desenvolvida com uma abordagem unificada, na qual as predições são produzidas diretamente a partir da imagem \cite{redmon2016}. Posteriormente, o DETR formulou a detecção como um problema de predição direta de conjuntos, utilizando Transformers e associação bipartida entre as predições e os objetos de referência \cite{carion2020}. Essas diferenças arquiteturais fundamentam as duas abordagens avaliadas neste trabalho, apresentadas nas subseções seguintes.
+
+\subsection{Família YOLO}
+\label{subsec:familia-yolo}
+
+A arquitetura YOLO (\textit{You Only Look Once}) foi proposta como uma abordagem unificada para a detecção de objetos. Em sua formulação original, uma única rede neural processa a imagem completa e realiza diretamente a predição das caixas delimitadoras e das probabilidades associadas às classes. Essa estratégia diferencia o YOLO de abordagens baseadas na geração prévia de regiões candidatas e possibilitou a realização eficiente da detecção em uma única etapa, contribuindo para sua utilização em aplicações que demandam processamento em tempo real \cite{redmon2016}.
+
+O YOLO11 e o YOLO26 usam extratores de características predominantemente convolucionais, com módulos de atenção no processamento dessas características. O módulo de predição (\textit{detection head}) recebe essas características e prevê as caixas delimitadoras e os escores de classe \cite{yolo11_ultralytics,jocher2026yolo26}.
+
+No treinamento de um detector, a associação \textit{one-to-many} atribui vários candidatos de predição a um mesmo objeto anotado. Na associação \textit{one-to-one}, cada objeto é associado a um único candidato \cite{jocher2026yolo26}. Quando vários candidatos sobrevivem para o mesmo objeto, a supressão de não máximos (\textit{Non-Maximum Suppression}, NMS) ordena as caixas pela confiança, mantém a mais confiante e descarta candidatas da mesma classe que se sobrepõem a ela acima de um limiar de IoU. O procedimento se repete com as caixas restantes \cite{bodla2017softnms}.
+
+O YOLO11 utiliza a associação \textit{one-to-many} e aplica NMS após a predição. O YOLO26 treina dois ramos de predição, um para cada estratégia de associação. O ramo \textit{one-to-one} permite inferência \textit{end-to-end} com predições diretas, dispensando a NMS. O ramo \textit{one-to-many} usa NMS, como no protocolo comum da comparação com o COCO descrito na Seção~\ref{sec:protocolo-comparacao} \cite{yolo11_ultralytics,jocher2026yolo26,ultralytics2026yolo26}.
+
+Embora a detecção de objetos constitua o foco deste trabalho, o YOLO26 também oferece suporte a outras tarefas de Visão Computacional, como classificação, segmentação, estimativa de pose, detecção com caixas orientadas, segmentação semântica e estimativa de profundidade \cite{ultralytics2026yolo26}. Exemplos dessas tarefas são apresentados na Figura~\ref{fig:tarefas-yolo26}, permitindo situar a detecção de objetos entre as diferentes aplicações disponibilizadas pela arquitetura.
+
+\begin{figure}[htb]
+    \centering
+    \caption{Exemplos de tarefas de Visão Computacional suportadas pelo YOLO26.}
+    \label{fig:tarefas-yolo26}
+    \includegraphics[width=0.95\textwidth]{figuras/CAP2/tarefas_yolo26.png}
+    \fonte{\citeonline{ultralytics2026yolo26}.}
+\end{figure}
+
+\noindent\begin{minipage}{\textwidth}
+\setlength{\parindent}{1.25cm}
+As diferentes variantes da família YOLO apresentam compromissos distintos entre qualidade das detecções e requisitos computacionais. Os resultados de referência disponibilizados pela Ultralytics relacionam o desempenho dos modelos no conjunto de dados COCO com a latência de inferência \cite{ultralytics2026yolo26}. Essa relação é apresentada na Figura~\ref{fig:yolo26-benchmark}, na qual modelos de diferentes portes ocupam posições distintas quanto ao equilíbrio entre desempenho e tempo de processamento. Esse aspecto é especialmente relevante em aplicações que exigem rapidez na execução sem desconsiderar a qualidade das detecções.
+
+\begin{figure}[H]
+    \centering
+    \caption{Relação entre desempenho e latência de diferentes modelos de detecção.}
+    \label{fig:yolo26-benchmark}
+    \includegraphics[width=0.90\textwidth]{figuras/CAP2/yolo26_benchmark.jpg}
+    \fonte{\citeonline{ultralytics2026yolo26}.}
+\end{figure}
+\end{minipage}
+\FloatBarrier
+
+A adoção do YOLO11 e do YOLO26 em aplicações também depende das condições de licenciamento. Segundo a Ultralytics, a AGPL-3.0 se aplica por padrão ao código e aos pesos produzidos pelo treinamento ou ajuste fino do YOLO11 e do YOLO26. Para integrar esses modelos a um produto proprietário, a Ultralytics oferece a licença comercial Enterprise \cite{ultralytics_licenca}.
+
+\subsection{DETR e RF-DETR}
+\label{subsec:detr-rfdetr}
+
+O DETR introduziu uma formulação baseada em Transformers para a detecção de objetos, tratando a tarefa como um problema de predição direta de conjuntos. Sua arquitetura original combina uma rede convolucional para a extração de características da imagem com um Transformer composto por codificador e decodificador. A partir de um conjunto de consultas aprendidas, denominadas \textit{object queries}, o modelo produz diretamente as classes e as caixas delimitadoras correspondentes aos objetos identificados \cite{carion2020}. A organização geral dessa arquitetura é apresentada na Figura~\ref{fig:arquitetura-detr}, destacando a extração de características pelo \textit{backbone} convolucional e o processamento realizado pelo codificador e pelo decodificador Transformer.
+
+\begin{figure}[htb]
+    \centering
+    \caption{Visão geral da arquitetura DETR.}
+    \label{fig:arquitetura-detr}
+    \includegraphics[width=1.00\textwidth,keepaspectratio]{figuras/CAP2/arquitetura_detr.png}
+    \fonte{\citeonline{carion2020}, Figura 2.}
+\end{figure}
+
+O treinamento do DETR utiliza associação bipartida entre as predições e os objetos presentes nas anotações, permitindo gerar detecções sem depender de componentes como âncoras previamente definidas e supressão de não máximos. Entretanto, a arquitetura original apresenta convergência relativamente lenta e limitações no processamento de características com maior resolução espacial. O Deformable DETR foi posteriormente proposto para reduzir essas limitações, empregando mecanismos de atenção que se concentram em um número reduzido de pontos relevantes da imagem e melhorando a eficiência do treinamento e a detecção de objetos em diferentes escalas \cite{carion2020,zhu2021deformabledetr}.
+
+O RF-DETR pertence à evolução dos detectores baseados em Transformers voltados à obtenção de melhores compromissos entre qualidade das detecções e tempo de inferência. A arquitetura utiliza um \textit{backbone} baseado no DINOv2 em conjunto com componentes derivados de detectores DETR eficientes e emprega busca de arquitetura neural (\textit{Neural Architecture Search} -- NAS) para explorar configurações com diferentes relações entre acurácia e latência \cite{robinson2026rfdetr}. A estrutura geral do RF-DETR é apresentada na Figura~\ref{fig:arquitetura-rfdetr}, evidenciando o processamento das características visuais e os componentes responsáveis pela geração das predições.
+
+\begin{figure}[htb]
+    \centering
+    \caption{Visão geral da arquitetura RF-DETR.}
+    \label{fig:arquitetura-rfdetr}
+    \includegraphics[width=0.95\textwidth]{figuras/CAP2/arquitetura_rfdetr.png}
+    \fonte{\citeonline{robinson2026rfdetr}, Figura 2.}
+\end{figure}
+
+Neste trabalho, diferentes variantes do RF-DETR são avaliadas e comparadas aos modelos da família YOLO quanto à qualidade das detecções obtidas nas configurações experimentais adotadas. Os detalhes relacionados às variantes utilizadas, aos pesos iniciais e às configurações de treinamento são apresentados no capítulo de metodologia, enquanto a comparação experimental entre as arquiteturas é discutida no capítulo de resultados.
+
+A Roboflow disponibiliza a biblioteca RF-DETR e os pesos das variantes de detecção Nano e Medium sob a licença Apache 2.0. Essa licença permite a integração em produtos de código fechado, observadas as suas condições, como a preservação dos avisos de licença e de direitos autorais \cite{roboflow_rfdetr_licenca}. A licença do conjunto de imagens é descrita na Seção~\ref{sec:metodologia-dataset}.
+
+\section{Conjuntos de Dados para Detecção em Cenários de Desastres}
+\label{sec:datasets-desastres}
+
+O desempenho de modelos de detecção de objetos depende das características dos dados utilizados durante o treinamento. Além da quantidade de imagens, fatores como diversidade, qualidade visual, representatividade das classes e variedade das condições de captura influenciam a capacidade de generalização do modelo. Diferenças entre os dados de treinamento e as situações encontradas durante a aplicação podem reduzir o desempenho do detector, evidenciando a importância de conjuntos representativos do domínio de interesse \cite{goodfellow2016,torralba2011datasetbias}.
+
+No treinamento supervisionado de detectores, as imagens são acompanhadas de anotações que indicam as classes e a localização dos objetos de interesse, normalmente por meio de caixas delimitadoras. A definição consistente das categorias e das anotações é importante para o processo de aprendizado e para a posterior avaliação dos modelos. Conjuntos amplamente utilizados, como o Microsoft COCO, fornecem grande quantidade de imagens e instâncias anotadas em cenas cotidianas e contribuíram para o desenvolvimento e a comparação de métodos de reconhecimento e detecção de objetos \cite{lin2014coco}.
+
+Apesar da importância desses conjuntos de propósito geral, suas imagens nem sempre representam as condições encontradas em cenários de desastres. Nesses ambientes, podem ocorrer alagamentos, escombros, oclusões, objetos parcialmente visíveis, iluminação irregular e grandes variações de escala e perspectiva. Além disso, a distribuição das classes pode ser desigual, dificultando a representação adequada de determinados elementos. Essas diferenças reforçam a necessidade de considerar conjuntos de dados específicos para aplicações relacionadas à resposta e à análise de desastres \cite{torralba2011datasetbias,rahnemoonfar2021floodnet}.
+
+\section{Trabalhos Relacionados}
+\label{sec:trabalhos-relacionados}
+
+\citeonline{rahnemoonfar2021floodnet} propuseram o FloodNet, um conjunto de imagens aéreas de alta resolução obtidas por drones em áreas inundadas. O conjunto foi concebido para tarefas de compreensão da cena após inundações, incluindo classificação de imagens, segmentação semântica e resposta a perguntas visuais. A Figura~\ref{fig:floodnet} mostra exemplos das imagens e das anotações.
+
+O FloodNet fornece uma referência para a análise de cenas de inundação. Neste TCC, as anotações foram preparadas para localizar civis, socorristas e animais por caixas delimitadoras. As imagens do FloodNet ficaram fora do treinamento, da validação e do teste, que utilizaram o conjunto próprio descrito na Seção~\ref{sec:metodologia-dataset}.
+
+\citeonline{pattankudi2025} treinaram o YOLO11 para apoiar operações de busca e resgate a partir de imagens aéreas obtidas por drones. Os autores reuniram 150 imagens de diferentes cenários de desastre e anotaram no Roboflow as caixas delimitadoras para vítimas, socorristas, veículos e obstáculos. O estudo se aproxima deste TCC por distinguir vítimas e socorristas. Seu recorte abrange diferentes tipos de desastre e inclui alvos relevantes para a operação, como veículos e obstáculos.
+
+\citeonline{vibhuti2025} desenvolveram um sistema com YOLO11 para detectar e contar pessoas, cães, bovinos, cavalos e cabras em imagens de enchentes. O sistema envia por e-mail à equipe de resgate a contagem por classe e a imagem com as caixas de detecção. O artigo também apresenta exemplos de comparação com o YOLOv8. A aproximação com este TCC está no foco em inundações e na detecção conjunta de pessoas e animais. No estudo de Vibhuti et al., as pessoas são agrupadas em uma única classe.
+
+Em relação aos estudos apresentados, este trabalho combina um conjunto anotado com seis classes, incluindo a distinção entre civis e socorristas e quatro classes de animais, e uma avaliação de dez variantes de YOLO11, YOLO26 e RF-DETR no mesmo particionamento. A comparação de qualidade é complementada por medições de latência em GPU para seis variantes, o que permite discutir os resultados em função da qualidade das detecções e do tempo de resposta. As diferenças de dados, classes e protocolos entre os estudos limitam a comparação direta de métricas.
+
+\begin{figure}[H]
+    \centering
+    \caption{Exemplos de imagens e anotações do conjunto de dados FloodNet.}
+    \label{fig:floodnet}
+    \includegraphics[width=0.95\textwidth]{figuras/CAP2/floodnet.png}
+    \fonte{\citeonline{rahnemoonfar2021floodnet}, Figura 1.}
+\end{figure}
+
+\section{Métricas de Avaliação de Detectores de Objetos}
+\label{sec:metricas-avaliacao}
+
+A avaliação de um detector de objetos considera tanto a classificação correta dos elementos quanto a qualidade de sua localização. Para determinar o grau de sobreposição entre uma caixa delimitadora predita e sua respectiva caixa de referência, utiliza-se a métrica de Interseção sobre União (\textit{Intersection over Union} -- IoU). Essa métrica é calculada pela razão entre a área de interseção e a área de união das duas caixas, assumindo valores entre 0 e 1, de modo que valores mais elevados indicam maior correspondência espacial entre a predição e a anotação de referência \cite{padilla2021metrics}.
+
+\begin{equation}
+    \mathrm{IoU} =
+    \frac{\text{Área}(B_p \cap B_r)}
+         {\text{Área}(B_p \cup B_r)},
+    \label{eq:iou}
+\end{equation}
+
+\noindent em que $B_p$ representa a caixa delimitadora predita e $B_r$ corresponde à caixa de referência. A relação entre as regiões de interseção e união utilizadas no cálculo da IoU é ilustrada na Figura~\ref{fig:iou}.
+
+\begin{figure}[htb]
+    \centering
+    \caption{Representação do cálculo da Interseção sobre União entre uma caixa predita e uma caixa de referência.}
+    \label{fig:iou}
+    \includegraphics[width=0.55\textwidth,keepaspectratio]{figuras/CAP2/iou.png}
+    \fonte{\citeonline{padilla2021metrics}.}
+\end{figure}
+
+A IoU também é utilizada para estabelecer critérios de correspondência entre as predições realizadas pelo detector e os objetos presentes nas anotações. Considerando um limiar mínimo de IoU e a correspondência correta da classe, uma predição pode ser classificada como verdadeiro positivo ($VP$). Predições que não atendem aos critérios estabelecidos podem ser contabilizadas como falsos positivos ($FP$), enquanto objetos de referência que não são corretamente detectados correspondem a falsos negativos ($FN$) \cite{padilla2021metrics}. A Figura~\ref{fig:exemplos-iou} apresenta exemplos de diferentes níveis de sobreposição entre caixas preditas e caixas de referência, evidenciando como o valor da IoU aumenta à medida que a localização prevista se aproxima da anotação esperada.
+
+\begin{figure}[htb]
+    \centering
+    \caption[Exemplos de sobreposição e valores de IoU.]{Exemplos de sobreposição e valores de IoU. As caixas vermelhas representam as predições e as verdes indicam as anotações de referência.}
+    \label{fig:exemplos-iou}
+    \includegraphics[width=0.90\textwidth]{figuras/CAP2/exemplos_iou.png}
+    \fonte{\citeonline{padilla2021metrics}.}
+\end{figure}
+
+A partir das quantidades de verdadeiros positivos, falsos positivos e falsos negativos, podem ser calculadas métricas como precisão, \textit{recall} e F1. A precisão representa a proporção das detecções realizadas pelo modelo que correspondem corretamente aos objetos de interesse, enquanto o \textit{recall} indica a proporção dos objetos existentes que foram identificados pelo detector. O F1 corresponde à média harmônica entre precisão e \textit{recall}, permitindo sintetizar o equilíbrio entre ambas as métricas \cite{padilla2021metrics}.
+
+\begin{equation}
+    \text{Precisão} = \frac{VP}{VP + FP},
+    \label{eq:precisao}
+\end{equation}
+
+\begin{equation}
+    \mathrm{Recall} = \frac{VP}{VP + FN},
+    \label{eq:recall}
+\end{equation}
+
+\begin{equation}
+    \mathrm{F1} =
+    2 \cdot
+    \frac{\text{Precisão} \cdot \mathrm{Recall}}
+         {\text{Precisão} + \mathrm{Recall}},
+    \label{eq:f1}
+\end{equation}
+
+A precisão e o \textit{recall} variam de acordo com o limiar de confiança adotado para aceitar as predições, podendo essa relação ser representada por meio de uma curva de precisão e \textit{recall}. O AP (\textit{Average Precision}) resume o comportamento dessa relação para uma determinada classe, enquanto o mAP (\textit{mean Average Precision}) agrega os valores de AP das classes avaliadas. O mAP@0.5 considera um limiar de IoU igual a 0,50 para determinar as correspondências entre predições e objetos de referência, enquanto o mAP@0.5:0.95 considera limiares de IoU entre 0,50 e 0,95, com incrementos de 0,05, seguindo o protocolo de avaliação empregado no conjunto COCO \cite{lin2014coco,padilla2021metrics}.
+
+A escolha de um detector também depende da latência e do consumo de recursos \cite{huang2017tradeoffs}. Neste trabalho, a latência foi medida em uma GPU NVIDIA Tesla T4.

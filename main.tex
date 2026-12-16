@@ -1,0 +1,287 @@
+\documentclass[
+	12pt,				% tamanho da fonte		
+	oneside,
+	a4paper,			% tamanho do papel.
+	chapter=TITLE,
+	%sumario=tradicional,
+	english,			% idioma adicional
+	brazil,				% idioma principal do documento
+	]{abntex2}
+
+% ---
+% PACOTES
+% ---
+\usepackage{lmodern}			% Usa a fonte Latin Modern
+\usepackage[T1]{fontenc}		% Selecao de codigos de fonte.
+\usepackage[utf8]{inputenc}		% Codificacao do documento (conversão automática dos acentos)
+\renewcommand{\ABNTEXchapterfont}{\fontfamily{cmr}\mdseries\selectfont}
+\usepackage{titlesec}
+\titleformat{\section}
+  {\ABNTEXsectionfont\ABNTEXsectionfontsize\raggedright\hyphenpenalty=10000\exhyphenpenalty=10000\relax}
+  {\thesection}
+  {1em}
+  {}
+\usepackage{indentfirst}		% Indenta o primeiro parágrafo de cada seção.
+\usepackage{color}				% Controle das cores
+\usepackage{graphicx}			% Inclusão de gráficos
+\graphicspath{{figuras/},{figuras/Intro/},{figuras/CAP2/},{figuras/CAP3/},{figuras/CAP4/},{figuras/CAP5/}}
+\usepackage{pdfpages}
+\usepackage{microtype} 			% para melhorias de justificação
+\usepackage{booktabs}
+\usepackage{float} 				% Set posição da figura
+\usepackage{footmisc}
+%\usepackage{subfig} 			% Inserir subfiguras
+\usepackage[table,xcdraw]{xcolor} 	% Cor de preenchimento das tabelas
+\usepackage{multirow} 			%mesclar cel em tabelas
+\usepackage{verbatim}			%Inserir codigos fontes e comentários em massa
+\usepackage[alf]{lib/abntex2cite}
+\usepackage[brazilian,hyperpageref]{backref}
+\usepackage{lipsum}				% para geração de dummy text
+\usepackage{amsmath}
+\usepackage{footnote}
+\usepackage{xurl}
+\usepackage{caption}
+\usepackage{subcaption}
+%\usepackage{fnpos}
+%\usepackage{ftnxtra}
+\usepackage{listings} 			%Inserir códigos fontes
+\usepackage{rotating} 			%Rotação de páginas
+\usepackage{placeins}			% Forçar o posicionamento da figura
+\usepackage[top=3cm, bottom=2cm, left=3cm, right=2cm]{geometry} % Margens
+\usepackage{tabularx}
+\usepackage{array}
+\usepackage{hyperref}
+\providecommand{\htmladdnormallink}[2]{\href{#2}{#1}} % Converte para \href
+
+\renewcommand{\cftchapterfont}{\mdseries}
+\renewcommand{\cftchapterleader}{\mdseries\cftdotfill{\cftchapterdotsep}}
+\renewcommand{\cftsectionfont}{\mdseries}
+
+
+
+% ---
+% Informações de dados para CAPA e FOLHA DE ROSTO
+% ---
+
+\titulo{{\normalfont \textbf{Detecção de civis, socorristas e animais em imagens de desastres utilizando visão computacional}}}
+\autor{Maria Carolina de Sousa Soares}
+\local{Natal -- RN}
+\data{Dezembro de 2026}
+\instituicao{
+  Universidade Federal do Rio Grande do Norte -- UFRN
+  \par
+  Escola de Ciências e Tecnologia -- ECT
+  \par
+  Curso de Ciências e Tecnologia, com ênfase em Computação Aplicada
+
+}
+\tipotrabalho{Relatório técnico}
+
+\preambulo{Trabalho de Conclusão de Curso apresentado ao Curso de Bacharelado em Ciências e Tecnologia - Ênfase em Computação Aplicada, da Escola de Ciências e Tecnologia da Universidade Federal do Rio Grande do Norte, como parte dos requisitos para obtenção do título de Bacharel em Ciências e Tecnologia.
+\newline 
+\newline 
+Orientador: \texorpdfstring{\mbox{Prof. Dr. Helton Maia Peixoto}}{Prof. Dr. Helton Maia Peixoto}}
+
+% Configurações de aparência do PDF final
+% alterando o aspecto da cor azul
+\definecolor{blue}{RGB}{41,5,195}
+% informações do PDF
+\makeatletter
+\hypersetup{
+     	%pagebackref=true,
+		pdftitle={\@title}, 
+		pdfauthor={\@author},
+    	pdfsubject={\imprimirpreambulo},
+	    pdfcreator={LaTeX with abnTeX2},
+		pdfkeywords={abnt}{latex}{abntex}{abntex2}{relatório técnico}, 
+		colorlinks=true,       		% false: boxed links; true: colored links
+    	linkcolor=black,          	% color of internal links
+    	citecolor=black,        		% color of links to bibliography
+    	filecolor=magenta,      		% color of file links
+		urlcolor=blue,
+		bookmarksdepth=4
+}
+\makeatother
+% Espaçamentos entre linhas e parágrafos 
+\setlength{\parindent}{1.25cm} % Tamanho do parágrafo
+\setlength{\parskip}{0.2cm}	% Controle do espaçamento entre um parágrafo e outro
+
+%\onelineskip % Controle do espaçamento entre um parágrafo e outro
+
+\makeindex % compila o indice
+
+% Início do documento
+% ----
+\begin{document}
+
+% Seleciona o idioma do documento (conforme pacotes do babel)
+%\selectlanguage{english}
+\selectlanguage{brazil}
+
+% Retira espaço extra obsoleto entre as frases.
+\frenchspacing 
+
+% ----------------------------------------------------------
+% ELEMENTOS PRÉ-TEXTUAIS
+% ----------------------------------------------------------
+\pretextual
+
+% Capa
+\hypersetup{pageanchor=false}
+\begin{capa}
+  \centering
+  \includegraphics[width=.16\textwidth]{brasao-ufrn.png}\par
+  \vspace{.5cm}
+  {\ABNTEXchapterfont\large\imprimirinstituicao\par}
+
+  \vspace{-.6cm}
+  \vfill
+  {\ABNTEXchapterfont\large\imprimirautor\par}
+  \vfill
+  {\LARGE\imprimirtitulo\par}
+  \vfill
+
+  {\large\imprimirlocal}\par
+  {\large\imprimirdata}\par
+  \vspace*{1cm}
+\end{capa}
+\hypersetup{pageanchor=true}
+
+% Folha de rosto
+\imprimirfolhaderosto
+
+% Ficha catalográfica no verso da folha de rosto, sem alterar a numeração do texto.
+\hypersetup{pageanchor=false}
+\includepdf[pages=1]{pre-textuais/ficha_catalografica_126415-3.pdf}
+\addtocounter{page}{-1}
+\hypersetup{pageanchor=true}
+
+% Inserir folha de aprovação
+\include{pre-textuais/folha-de-aprovacao}
+
+% Agradecimentos
+\include{pre-textuais/agradecimentos}
+
+% RESUMO
+\include{pre-textuais/resumo}
+
+% ---
+% inserir lista de ilustrações
+\pdfbookmark[0]{\listfigurename}{lof}
+\listoffigures*
+\cleardoublepage
+
+% inserir lista de tabelas
+\pdfbookmark[0]{\listtablename}{lot}
+\listoftables*
+\cleardoublepage
+
+% inserir lista de abreviaturas e siglas
+\begin{siglas}
+\small
+\SingleSpacing
+\setlength{\itemsep}{0pt}
+\setlength{\parsep}{0pt}
+\setlength{\parskip}{0pt}
+\item[5G] Quinta geração de redes móveis
+\item[AGPL-3.0] \textit{GNU Affero General Public License}, versão 3.0
+\item[AP] \textit{Average Precision}
+\item[CC BY 4.0] \textit{Creative Commons Attribution 4.0 International}
+\item[CNN] \textit{Convolutional Neural Network}
+\item[COCO] \textit{Common Objects in Context}
+\item[CUDA] \textit{Compute Unified Device Architecture}
+\item[DETR] \textit{Detection Transformer}
+\item[DINOv2] Modelos visuais pré-treinados de forma autossupervisionada
+\item[ECT] Escola de Ciências e Tecnologia
+\item[EMA] \textit{Exponential Moving Average}
+\item[F1] Média harmônica entre precisão e \textit{recall}
+\item[Finep] Financiadora de Estudos e Projetos
+\item[FN] Falso negativo
+\item[FP] Falso positivo
+\item[FP16] Ponto flutuante de 16 bits
+\item[FP32] Ponto flutuante de 32 bits
+\item[FUNPEC] Fundação Norte-Rio-Grandense de Pesquisa e Cultura
+\item[GPU] \textit{Graphics Processing Unit}
+\item[IA] Inteligência Artificial
+\item[IMD] Instituto Metrópole Digital
+\item[IoU] \textit{Intersection over Union}
+\item[IPCC] \textit{Intergovernmental Panel on Climate Change}
+\item[JPEG] \textit{Joint Photographic Experts Group}
+\item[mAP] \textit{mean Average Precision}
+\item[MB] Megabyte ($10^{6}$ bytes)
+\item[MiB] Mebibyte ($2^{20}$ bytes)
+\item[NAS] \textit{Neural Architecture Search}
+\item[NMS] \textit{Non-Maximum Suppression}
+\item[P95] Percentil 95
+\item[PNG] \textit{Portable Network Graphics}
+\item[PNPDEC] Política Nacional de Proteção e Defesa Civil
+\item[R-CNN] \textit{Region-based Convolutional Neural Network}
+\item[RF-DETR] Detector da família DETR desenvolvido pela Roboflow
+\item[RN] Rio Grande do Norte
+\item[SC] Santa Catarina
+\item[SHA-256] \textit{Secure Hash Algorithm}, variante de 256 bits
+\item[SINPDEC] Sistema Nacional de Proteção e Defesa Civil
+\item[SPICI] Segurança Pública Integrada em Cidades Inteligentes
+\item[TCC] Trabalho de Conclusão de Curso
+\item[UFRN] Universidade Federal do Rio Grande do Norte
+\item[UNDRR] \textit{United Nations Office for Disaster Risk Reduction}
+\item[ViT] \textit{Vision Transformer}
+\item[VP] Verdadeiro positivo
+\item[YOLO] \textit{You Only Look Once}
+\end{siglas}
+
+\begin{comment}
+% inserir lista de símbolos
+\begin{simbolos}
+  \item[$ \Gamma $] Letra grega Gama
+  \item[$ \Lambda $] Lambda
+  \item[$ \zeta $] Letra grega minúscula zeta
+  \item[$ \in $] Pertence
+\end{simbolos}
+\end{comment}
+
+% inserir o sumario
+\pdfbookmark[0]{\contentsname}{toc}
+\tableofcontents*
+\cleardoublepage
+
+\textual
+
+% Capitulo 1: Introdução
+\include{textuais/introducao}
+
+% Capitulo 2
+\include{textuais/capitulo2}
+
+% Capitulo 3
+\include{textuais/capitulo3}
+
+% Capitulo 4
+\include{textuais/capitulo4}
+
+% Conclusão
+\include{textuais/conclusao}
+
+
+
+% ----------------------------------------------------------
+% ELEMENTOS PÓS-TEXTUAIS
+
+% 
+\postextual
+
+% Referências bibliográficas
+%\addcontentsline{toc}{chapter}{Referências Bibliográficas}
+
+\bibliographystyle{abntex2-alf}
+%\bibliographystyle{unsrt}
+\bibliography{bibliografia/referencias}
+
+\begin{apendicesenv}
+\include{pos-textuais/apendice-a}
+\include{pos-textuais/apendice-b}
+\include{pos-textuais/apendice-c}
+\include{pos-textuais/apendice-d}
+\end{apendicesenv}
+
+\end{document}

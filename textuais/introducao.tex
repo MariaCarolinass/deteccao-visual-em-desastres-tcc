@@ -1,0 +1,43 @@
+\chapter[Introdução]{Introdução}
+\label{ch:introdução}
+
+O crescimento acelerado das áreas urbanas, aliado às mudanças climáticas e à ocupação desordenada do solo, tem ampliado a exposição e a vulnerabilidade das populações aos riscos associados a desastres urbanos, como enchentes e deslizamentos, além de outros eventos capazes de comprometer a infraestrutura urbana. Esses eventos representam um desafio significativo para a gestão de emergências, especialmente em contextos caracterizados por alta complexidade, riscos à vida humana e necessidade de respostas rápidas e coordenadas \cite{undrr2022,ipcc2022}. No contexto brasileiro, o Atlas Digital de Desastres no Brasil reúne informações oficiais sobre ocorrências, danos e prejuízos associados a desastres no território nacional \cite{atlasdesastres2023}. Esses registros evidenciam os impactos desses eventos sobre a população e a infraestrutura, reforçando a importância de ferramentas tecnológicas capazes de apoiar o monitoramento das áreas afetadas e a identificação de elementos relevantes para as operações de resposta emergencial, entre as quais se incluem as ações de busca e salvamento de vítimas \cite{brasil2023}.
+
+Nesse contexto, o uso de tecnologias baseadas em Inteligência Artificial (IA), especialmente na área de Visão Computacional, tem se destacado como uma abordagem promissora para apoiar operações em ambientes complexos. Com os avanços do aprendizado profundo (\textit{Deep Learning}), modelos capazes de aprender representações a partir de dados passaram a ser empregados em diferentes tarefas de Visão Computacional, incluindo classificação, reconhecimento e análise de imagens \cite{goodfellow2016}. Em situações de desastre, essas técnicas possibilitam a análise automatizada de imagens provenientes de câmeras e drones, contribuindo para a identificação de elementos críticos. Entre as abordagens empregadas na detecção de objetos, destacam-se os modelos da família YOLO (\textit{You Only Look Once}), reconhecidos pela eficiência e pela capacidade de realizar detecções em tempo real \cite{redmon2016}, e os detectores baseados em Transformers, como o DETR (\textit{Detection Transformer}), que utiliza mecanismos de atenção e realiza a predição direta dos objetos presentes na imagem \cite{carion2020}.
+
+Apesar dos avanços significativos nas técnicas de detecção de objetos baseadas em aprendizado profundo, sua aplicação em cenários de desastres ainda apresenta desafios relevantes. Ambientes afetados por esses eventos tendem a ser visualmente complexos, com presença de escombros, baixa visibilidade, iluminação irregular, oclusões e múltiplos elementos sobrepostos, o que dificulta a localização e a classificação precisa dos objetos de interesse. Além disso, conjuntos de dados genéricos de Visão Computacional nem sempre representam adequadamente as condições encontradas em ambientes afetados por desastres, evidenciando a necessidade de conjuntos de dados especializados para esse domínio \cite{rahnemoonfar2021floodnet}. Essa limitação é particularmente relevante quando se consideram classes como civis, socorristas e animais em situações reais ou simuladas de emergência. A qualidade, a diversidade e a representatividade dos dados influenciam diretamente o desempenho e a capacidade de generalização dos modelos baseados em aprendizado profundo \cite{goodfellow2016}.
+
+Diante desses desafios, este trabalho é orientado pela seguinte pergunta de pesquisa: como variantes das famílias YOLO e RF-DETR se comparam na detecção de civis, socorristas e animais em imagens de inundações urbanas e rurais, considerando a qualidade das detecções e a latência de inferência nas condições avaliadas?
+
+O trabalho apresenta duas contribuições. A primeira é um conjunto de imagens reais e sintéticas de inundações urbanas e rurais, anotadas para distinguir civis, socorristas e quatro classes de animais. A segunda é a avaliação de dez detectores treinados no Kaggle com esse conjunto, acompanhada pelos pesos dos modelos, pelos registros experimentais e por uma interface de demonstração. YOLO11 serve de referência para a comparação com YOLO26, enquanto RF-DETR representa uma abordagem baseada em Transformers \cite{yolo11_ultralytics,jocher2026yolo26,robinson2026rfdetr}.
+
+\section{Objetivo Geral}
+
+Desenvolver e avaliar modelos de detecção de objetos para localizar e classificar civis, socorristas e animais em imagens de inundações urbanas e rurais, comparando variantes das famílias YOLO26 e RF-DETR quanto à qualidade das detecções e à latência de inferência nas condições experimentais adotadas.
+
+\section{Objetivos Específicos}
+
+\begin{itemize}
+    \item Construir um conjunto de dados especializado em imagens de inundações urbanas e rurais, contemplando a coleta, a organização, a preparação e a ampliação das imagens.
+
+    \item Realizar a anotação das imagens do conjunto de dados, definindo classes relevantes para a detecção automática de civis, socorristas e animais em ambientes afetados por inundações.
+
+    \item Avaliar quatro variantes do YOLO11 como referência para a comparação com o YOLO26.
+
+    \item Treinar e avaliar diferentes variantes do YOLO26, analisando seu desempenho em tarefas de detecção de objetos.
+
+    \item Treinar e avaliar variantes da arquitetura RF-DETR, investigando o desempenho de uma abordagem baseada em Transformers no conjunto de dados proposto.
+
+    \item Avaliar os modelos treinados por meio de métricas consolidadas de detecção de objetos, como precisão, \textit{recall}, F1, mAP@0.5 e mAP@0.5:0.95, incluindo a análise de resultados por classe.
+
+    \item Comparar as variantes do YOLO26 e do RF-DETR por meio das métricas de validação obtidas nas configurações experimentais adotadas.
+
+    \item Analisar os tempos registrados de treinamento dos dez modelos e medir o tempo de inferência dos modelos YOLO26 e RF-DETR em GPU no Kaggle.
+
+    \item Realizar inferências em uma imagem de inundação e em um vídeo de resgate externos ao conjunto de dados, analisando qualitativamente as predições e medindo o tempo das chamadas de predição.
+
+\end{itemize}
+
+\section{Estrutura do Trabalho}
+
+Este trabalho está organizado em cinco capítulos, incluindo esta introdução. O Capítulo 2 apresenta a fundamentação teórica, abordando desastres urbanos, Inteligência Artificial, Visão Computacional, aprendizado profundo, detecção de objetos, arquiteturas YOLO e RF-DETR, conjuntos de dados e métricas de avaliação. O Capítulo 3 descreve a metodologia adotada, incluindo a construção e a preparação do conjunto de dados, o treinamento de YOLO11, YOLO26 e RF-DETR e o protocolo de avaliação. No Capítulo 4, são apresentados e discutidos os resultados dos experimentos, das comparações entre os modelos e dos testes de inferência em imagens e vídeos. Por fim, o Capítulo 5 reúne as considerações finais, as principais contribuições, as limitações identificadas e uma seção de trabalhos futuros.
