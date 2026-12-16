@@ -1,0 +1,19 @@
+cff-version: 1.2.0
+message: "Ao referenciar este trabalho, cite o TCC publicado no Repositório Institucional da UFRN."
+title: "Detecção de civis, socorristas e animais em imagens de desastres utilizando visão computacional"
+authors:
+  - family-names: Soares
+    given-names: Maria Carolina de Sousa
+repository-code: "https://github.com/MariaCarolinass/deteccao-visual-em-desastres-tcc"
+preferred-citation:
+  type: thesis
+  thesis-type: "Trabalho de Conclusão de Curso (Bacharelado em Ciências e Tecnologia)"
+  title: "Detecção de civis, socorristas e animais em imagens de desastres utilizando visão computacional"
+  authors:
+    - family-names: Soares
+      given-names: Maria Carolina de Sousa
+  institution:
+    name: Universidade Federal do Rio Grande do Norte
+    city: Natal
+  year: 2026
+  url: "https://repositorio.ufrn.br/items/a342e355-b662-4e1c-92dd-4b35ad4742d2"

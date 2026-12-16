@@ -1,0 +1,35 @@
+name: Compilar TCC
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  compilar:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Instalar dependências LaTeX
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            latexmk lmodern cm-super texlive-fonts-recommended \
+            texlive-lang-portuguese texlive-latex-extra texlive-publishers
+
+      - name: Compilar e conferir referências
+        run: |
+          mkdir -p build/pre-textuais build/textuais build/pos-textuais
+          latexmk -pdf -halt-on-error -interaction=nonstopmode -outdir=build main.tex
+          test -s build/main.pdf
+          if grep -F 'There were undefined references.' build/main.log; then
+            exit 1
+          fi
