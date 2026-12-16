@@ -8,6 +8,7 @@ O TCC avalia modelos de detecção de objetos em imagens de inundações urbanas
 
 ## Publicação e recursos
 
+- [PDF compilado a partir dos fontes deste repositório](main.pdf)
 - [Versão oficial e registro bibliográfico no Repositório Institucional da UFRN](https://repositorio.ufrn.br/items/a342e355-b662-4e1c-92dd-4b35ad4742d2)
 - [Código e documentação do Urban Disaster Monitor](https://github.com/MariaCarolinass/urban-disaster-monitor)
 - [Conjunto de dados v4 no Roboflow Universe](https://universe.roboflow.com/ufrnprojects-xlut9/urban-disaster-monitor/dataset/4) · [Conjunto de dados no Kaggle](https://www.kaggle.com/datasets/mariacsoares/urban-disaster-object-detection-dataset/data)

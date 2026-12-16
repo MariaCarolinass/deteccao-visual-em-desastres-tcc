@@ -15,8 +15,7 @@
 *.synctex.gz
 *.toc
 
-# PDFs gerados e cópias de referência
-/main.pdf
+# Cópias de referência e diretório de compilação
 /main_publicado.pdf
 /demo.pdf
 /build/
